@@ -26,6 +26,8 @@ export default function CallUsModal({
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  // Hidden "website" field (honeypot): people never see it; /api/submit-form refuses a lead with it filled
+  const [website, setWebsite] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -52,7 +54,7 @@ export default function CallUsModal({
 
       payload.notes = 'Customer requested a phone call from vehicle detail page.'
 
-      await submitWebhookForm(payload)
+      await submitWebhookForm({ ...payload, website })
       trackEvent('click_to_call', { link_location: 'vehicle_detail', item_id: stockId })
       window.location.href = `tel:${phoneNumber}`
       onClose()
@@ -76,6 +78,9 @@ export default function CallUsModal({
         </p>
 
         <div className="space-y-3 text-left mb-6">
+          <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+            <label>Leave this field empty<input name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
+          </div>
           <input
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
