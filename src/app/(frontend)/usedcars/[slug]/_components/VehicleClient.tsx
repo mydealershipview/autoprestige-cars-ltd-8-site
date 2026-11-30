@@ -19,6 +19,7 @@ import {
 import { AutoTraderVehicle } from '@/utilities/autotrader'
 import { generateVehicleSlug } from '@/utilities/formatVehicleData'
 import { trackEvent } from '@/lib/analytics'
+import { sendDmsCarView } from '@/lib/dmsCarView'
 import { useWishlist } from '@/contexts/WishlistContext'
 import { toWishlistVehicle } from '@/utilities/wishlistVehicle'
 import { stockAlertsEnabled } from '@/utilities/stockAlerts'
@@ -149,6 +150,7 @@ export default function VehicleClient({
       vehicle_make: make || undefined,
       vehicle_model: model || undefined,
     })
+    sendDmsCarView(vehicle.metadata?.stockId)
   }, [vehicle.metadata?.stockId])
 
   useEffect(() => {
