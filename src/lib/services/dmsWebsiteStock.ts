@@ -16,10 +16,10 @@ const MAX_PAGES = 100
 let legacyAccessWarned = false
 type Bundle = Record<Kind, WebsiteVehicle[]>
 // One cache for all three lists, so a car can never be served from two lists of different ages.
-// Stock is cached in memory: fresh for 5 minutes (STOCK_CACHE_SECONDS), then served while it refreshes behind the
+// Stock is cached in memory: fresh for 60 seconds (STOCK_CACHE_SECONDS; website spec: stock within 60 s of a DMS change), then served while it refreshes behind the
 // request, and never older than 15 minutes even if the DMS is down. One refresh at a time per process.
 const seconds = (name: string, fallback: number) => (Number(process.env[name]) > 0 ? Number(process.env[name]) : fallback) * 1000
-const freshMs = () => seconds('STOCK_CACHE_SECONDS', 300)
+const freshMs = () => seconds('STOCK_CACHE_SECONDS', 60)
 const maxStaleMs = () => Math.max(freshMs(), seconds('STOCK_MAX_STALE_SECONDS', 900))
 const caches = new Map<string, { fetchedAt: number; bundle: Bundle }>()
 const pending = new Map<string, Promise<Bundle>>()

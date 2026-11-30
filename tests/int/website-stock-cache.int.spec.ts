@@ -13,18 +13,18 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 describe('default stock caching', () => {
-  it('reads the feeds once for 5 minutes, then serves the last stock while refreshing, and never serves stock older than 15 minutes', async () => {
+  it('reads the feeds once for 60 seconds, then serves the last stock while refreshing, and never serves stock older than 15 minutes', async () => {
     const fetchMock = vi.fn(async (input: unknown) => respond(new URL(String(input)).searchParams.get('status') === 'sold' ? [] : [car('a')]))
     vi.stubGlobal('fetch', fetchMock)
     const { getDmsWebsiteVehicles } = await import('@/lib/services/dmsWebsiteStock')
     await getDmsWebsiteVehicles('live'); await getDmsWebsiteVehicles('live')
     const firstRead = fetchMock.mock.calls.length
-    vi.setSystemTime(new Date('2026-10-28T10:04:30Z'))
+    vi.setSystemTime(new Date('2026-10-28T10:00:50Z'))
     await getDmsWebsiteVehicles('live')
     expect(fetchMock).toHaveBeenCalledTimes(firstRead)
-    // After 5 minutes the old stock is returned at once while one refresh runs behind the request.
+    // After 60 seconds the old stock is returned at once while one refresh runs behind the request.
     fetchMock.mockImplementation(async (input: unknown) => respond(new URL(String(input)).searchParams.get('status') === 'sold' ? [] : [car('b')]))
-    vi.setSystemTime(new Date('2026-10-28T10:05:30Z'))
+    vi.setSystemTime(new Date('2026-10-28T10:01:10Z'))
     expect((await getDmsWebsiteVehicles('live')).map(v => v.metadata.stockId)).toEqual(['a'])
     await vi.waitFor(async () => expect((await getDmsWebsiteVehicles('live')).map(v => v.metadata.stockId)).toEqual(['b']))
     expect(fetchMock.mock.calls.length).toBe(firstRead * 2)
