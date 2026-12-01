@@ -29,21 +29,50 @@ function loadTurnstile(): Promise<void> {
 }
 
 /**
+ * Where the widget goes: just above the form's Send button (or the row of buttons it sits in), so a
+ * visitor who is asked to tick does it right before sending. Falls back to the component's own spot
+ * when the form has no submit button.
+ */
+/** Width available for the widget (the form column it sits in). */
+function hostWidth(host: HTMLElement): number {
+  return host.getBoundingClientRect().width || host.parentElement?.getBoundingClientRect().width || 300
+}
+
+function widgetHost(anchor: HTMLElement): HTMLElement {
+  const host = document.createElement('div')
+  host.setAttribute('data-turnstile-widget', '')
+  const submit = anchor.closest('form')?.querySelector('button[type="submit"], input[type="submit"]') as HTMLElement | null
+  if (!submit?.parentElement) {
+    anchor.after(host)
+    return host
+  }
+  const row = submit.parentElement
+  const isButtonRow = row.tagName !== 'FORM' && Array.from(row.children).every(el => el.tagName === 'BUTTON' || el.tagName === 'A')
+  const before = isButtonRow ? row : submit
+  before.parentElement!.insertBefore(host, before)
+  return host
+}
+
+/**
  * Spam protection placed inside every enquiry form: a hidden honeypot field plus Cloudflare
  * Turnstile. The widget is created when the form is on the page (so popup forms work), shows itself
- * only when Cloudflare needs a click ("interaction-only"), and puts its token in a hidden
- * `cf-turnstile-response` field of the form.
+ * only when Cloudflare needs a click ("interaction-only") just above the Send button, and puts
+ * its token in a hidden `cf-turnstile-response` field of the form.
  */
 export function FormHoneypot() {
-  const box = useCallback((el: HTMLDivElement | null) => {
+  const box = useCallback((el: HTMLSpanElement | null) => {
     if (!el) return
     const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(window.location.hostname)
     loadTurnstile()
       .then(() => {
-        if (!el.isConnected || !window.turnstile || el.dataset.turnstileId) return
-        el.dataset.turnstileId = window.turnstile.render(el, {
+        if (!el.isConnected || !window.turnstile || el.dataset.hosted) return
+        el.dataset.hosted = '1'
+        const host = widgetHost(el)
+        host.dataset.turnstileId = window.turnstile.render(host, {
           sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
           appearance: 'interaction-only',
+          // Fits the form on every screen: full width, or Cloudflare's compact box below 300 px
+          size: hostWidth(host) < 300 ? 'compact' : 'flexible',
           'refresh-expired': 'auto',
         })
       })
@@ -55,7 +84,7 @@ export function FormHoneypot() {
     <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
       <label>Leave this field empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
     </div>
-    <div ref={box} data-turnstile-widget="" />
+    <span ref={box} hidden />
   </>
 }
 
