@@ -1,6 +1,6 @@
 'use client'
 
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 
 
 import { trackEvent, trackLead } from '@/lib/analytics'
@@ -133,6 +133,7 @@ export default function ValuationForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const website = honeypotValue(e.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(e.currentTarget as HTMLFormElement)
     setIsSubmitting(true)
     setError(null)
 
@@ -142,7 +143,7 @@ export default function ValuationForm() {
       const response = await fetch('/api/submit-form', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, website }),
+        body: JSON.stringify({ ...payload, website, turnstileToken }),
       })
 
       if (!response.ok) {

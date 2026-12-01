@@ -1,6 +1,6 @@
 'use client'
 
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 
 
 import { trackEvent, trackLead } from '@/lib/analytics'
@@ -66,6 +66,7 @@ export default function ServiceBookingForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const website = honeypotValue(e.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(e.currentTarget as HTMLFormElement)
     setIsSubmitting(true)
     setError(null)
 
@@ -128,7 +129,7 @@ export default function ServiceBookingForm() {
       const res = await fetch('/api/submit-form', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, website }),
+        body: JSON.stringify({ ...payload, website, turnstileToken }),
       })
 
       if (!res.ok) {

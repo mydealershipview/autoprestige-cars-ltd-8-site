@@ -1,6 +1,6 @@
 'use client'
 
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 import type { WebhookData } from '@/types/webhook'
 import React, { useState } from 'react'
 import { submitWebhookForm } from './formSubmission'
@@ -26,6 +26,7 @@ export default function StockAlertForm({ buildPayload, submitLabel, successText,
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const website = honeypotValue(event.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(event.currentTarget as HTMLFormElement)
     if (isSubmitting) return
     setSubmitError(null)
     if (!fullName.trim() || !email.trim()) {
@@ -34,7 +35,7 @@ export default function StockAlertForm({ buildPayload, submitLabel, successText,
     }
     setIsSubmitting(true)
     try {
-      await submitWebhookForm({ ...buildPayload({ fullName, email, phone }), website })
+      await submitWebhookForm({ ...buildPayload({ fullName, email, phone }), website, turnstileToken })
       setSubmitted(true)
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to set up your alert. Please try again.')

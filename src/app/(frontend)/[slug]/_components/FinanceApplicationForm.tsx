@@ -1,6 +1,6 @@
 'use client'
 
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 
 
 import { trackEvent, trackLead } from '@/lib/analytics'
@@ -140,6 +140,7 @@ export default function FinanceApplicationForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const website = honeypotValue(e.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(e.currentTarget as HTMLFormElement)
     setIsSubmitting(true)
     setError(null)
 
@@ -204,7 +205,7 @@ export default function FinanceApplicationForm() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ ...payload, website }),
+        body: JSON.stringify({ ...payload, website, turnstileToken }),
       })
 
       if (!response.ok) {

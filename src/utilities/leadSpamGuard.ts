@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { verifyTurnstile } from '@/utilities/turnstile'
 import { createHash } from 'node:crypto'
 import mongoose from 'mongoose'
 import connectDB from '@/lib/db/connect'
@@ -44,10 +45,16 @@ function isAllowedOrigin(request: NextRequest, origin: string) {
  * the limit itself: with no visitor IP, or if the limit store is unavailable, the lead goes through
  * (the store failure is logged).
  */
-export async function guardLead(request: NextRequest, body: { website?: unknown }) {
+export async function guardLead(request: NextRequest, body: { website?: unknown; turnstileToken?: unknown }) {
   if (body.website) return NextResponse.json({ error: 'Unable to accept this submission' }, { status: 400 })
   const origin = request.headers.get('origin')
   if (origin && !isAllowedOrigin(request, origin)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  // Cloudflare Turnstile (skipped until TURNSTILE_SECRET_KEY is set); the token never reaches the DMS
+  const turnstileToken = body.turnstileToken
+  delete body.turnstileToken
+  const visitorIp = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || request.headers.get('x-real-ip') || undefined
+  if ((await verifyTurnstile(turnstileToken, visitorIp)) === 'failed')
+    return NextResponse.json({ error: 'Please wait a moment for the security check to finish, then try again.' }, { status: 400 })
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || request.headers.get('x-real-ip')
   if (!ip) return null
   const bucket = Math.floor(Date.now() / 600_000)

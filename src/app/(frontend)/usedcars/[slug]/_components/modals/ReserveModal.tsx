@@ -1,4 +1,4 @@
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 import React, { useState } from 'react'
 import { buildReservationPayload, submitReservationForm } from './formSubmission'
 
@@ -33,6 +33,7 @@ export default function ReserveModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const website = honeypotValue(e.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(e.currentTarget as HTMLFormElement)
     setSubmitError(null)
     setIsSubmitting(true)
 
@@ -51,7 +52,7 @@ export default function ReserveModal({
         stockId,
       })
 
-      await submitReservationForm({ ...payload, website })
+      await submitReservationForm({ ...payload, website, turnstileToken })
       onClose()
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to submit reservation')
