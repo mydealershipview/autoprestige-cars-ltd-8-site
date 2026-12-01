@@ -1,4 +1,4 @@
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 import React, { useState } from 'react'
 import { buildBaseWebhookPayload, submitWebhookForm, withInterestedVehicle } from './formSubmission'
 
@@ -34,6 +34,7 @@ export default function PartExchangeModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const website = honeypotValue(e.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(e.currentTarget as HTMLFormElement)
     setSubmitError(null)
     setIsSubmitting(true)
 
@@ -65,7 +66,7 @@ export default function PartExchangeModal({
 
       payload.notes = 'Part exchange enquiry submitted from vehicle detail page.'
 
-      await submitWebhookForm({ ...payload, website })
+      await submitWebhookForm({ ...payload, website, turnstileToken })
       onClose()
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to submit part exchange request')

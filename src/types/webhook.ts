@@ -1,5 +1,7 @@
 export type WebhookData = {
   website?: unknown
+  /** Cloudflare Turnstile token; checked and removed by the lead spam guard */
+  turnstileToken?: string
   advertiserId: string
   enquiryType: 'part-exchange' | 'find-your-next-car' | 'book-appointment' | 'request-finance' | 'general-contact'
   personal: {
@@ -81,6 +83,8 @@ export type WebhookData = {
 
 export type VehicleReservationData = {
   website?: unknown
+  /** Cloudflare Turnstile token; checked and removed by the lead spam guard */
+  turnstileToken?: string
   customerDetails: {
     title: string
     firstName: string

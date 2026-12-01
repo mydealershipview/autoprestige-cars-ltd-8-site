@@ -1,4 +1,4 @@
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 import React, { useMemo, useRef, useState } from 'react'
 import { trackEvent } from '@/lib/analytics'
 import { buildBaseWebhookPayload, submitWebhookForm, withInterestedVehicle } from './formSubmission'
@@ -90,6 +90,7 @@ export default function FinanceModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const website = honeypotValue(e.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(e.currentTarget as HTMLFormElement)
     setSubmitError(null)
     setIsSubmitting(true)
 
@@ -164,7 +165,7 @@ export default function FinanceModal({
         .filter(Boolean)
         .join('\n') || null
 
-      await submitWebhookForm({ ...payload, website })
+      await submitWebhookForm({ ...payload, website, turnstileToken })
       onClose()
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to submit finance request')

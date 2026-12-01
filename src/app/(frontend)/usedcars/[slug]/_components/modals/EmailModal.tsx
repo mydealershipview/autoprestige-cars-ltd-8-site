@@ -1,6 +1,6 @@
 'use client'
 
-import { FormHoneypot, honeypotValue } from '@/components/FormHoneypot'
+import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/FormHoneypot'
 
 
 import React, { useState } from 'react'
@@ -36,6 +36,7 @@ export default function EmailModal({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const website = honeypotValue(event.currentTarget as HTMLFormElement)
+    const turnstileToken = await turnstileTokenFrom(event.currentTarget as HTMLFormElement)
     if (isSubmitting) return
     setSubmitError(null)
 
@@ -65,7 +66,7 @@ export default function EmailModal({
       )
       payload.notes = message.trim()
 
-      await submitWebhookForm({ ...payload, website })
+      await submitWebhookForm({ ...payload, website, turnstileToken })
       setSubmitted(true)
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to send enquiry. Please try again.')
