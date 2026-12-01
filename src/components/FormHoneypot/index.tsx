@@ -30,8 +30,8 @@ function loadTurnstile(): Promise<void> {
 
 /**
  * Where the widget goes: just above the form's Send button (or the row of buttons it sits in), so a
- * visitor who is asked to tick does it right before sending. Falls back to the component's own spot
- * when the form has no submit button.
+ * visitor who is asked to tick does it right before sending. When the Send button is outside the
+ * form, the box goes at the end of the form.
  */
 /** Width available for the widget (the form column it sits in). */
 function hostWidth(host: HTMLElement): number {
@@ -41,9 +41,13 @@ function hostWidth(host: HTMLElement): number {
 function widgetHost(anchor: HTMLElement): HTMLElement {
   const host = document.createElement('div')
   host.setAttribute('data-turnstile-widget', '')
-  const submit = anchor.closest('form')?.querySelector('button[type="submit"], input[type="submit"]') as HTMLElement | null
+  const form = anchor.closest('form')
+  const submit = form?.querySelector('button[type="submit"], input[type="submit"]') as HTMLElement | null
   if (!submit?.parentElement) {
-    anchor.after(host)
+    // Send button outside the form (a fixed popup footer using form="..."): last thing in the form,
+    // right above that footer. No form at all: the component's own spot.
+    if (form) form.appendChild(host)
+    else anchor.after(host)
     return host
   }
   const row = submit.parentElement
