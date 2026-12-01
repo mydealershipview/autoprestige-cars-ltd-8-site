@@ -25,25 +25,25 @@ const warrantyFeatures = [
     title: 'RAC Maintenance and Repair Warranty',
     description:
       '3 month warranty with every eligible vehicle*. RAC Maintenance and Repair Warranty is included with all makes and models and can give you the extra reassurance in the event of something happening to your vehicle. For additional peace of mind, you can extend the term of the warranty to up to 36 months for an additional fee.',
-    image: '/car_8.jpg',
+    image: '/car_8.webp',
   },
   {
     title: '12 Months Free RAC Breakdown Cover**',
     description:
       'Every vehicle includes free 12 months RAC Breakdown Cover, which may require activation. RAC Accident Care — Your RAC breakdown cover includes Accident Care and Motor Legal Care (for the duration of Breakdown Cover).',
-    image: '/car_9.jpg',
+    image: '/car_9.webp',
   },
   {
     title: 'Car Data Check',
     description:
       'Evidences the vehicle you are buying is not stolen, written off or have any outstanding finance. Complete peace of mind before you drive away.',
-    image: '/car_10.jpg',
+    image: '/car_10.webp',
   },
   {
     title: 'No Excess to Pay',
     description:
       'Unlike many warranty providers, our warranty comes with no excess payments. When something goes wrong you are fully covered with no hidden costs to worry about.',
-    image: '/car_8.jpg',
+    image: '/car_8.webp',
   },
 ]
 
@@ -85,7 +85,7 @@ export default function WarrantyPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/car_9.jpg')" }}
+          style={{ backgroundImage: "url('/car_9.webp')" }}
         />
         <div className="absolute inset-0 bg-black/60" />
 
