@@ -25,31 +25,31 @@ const services = [
     title: 'Customise Your Car With Style',
     description:
       'Stamp your car with your own personal touch – give it the individuality it deserves and make it extra special to stand out from the clones – SSC can now customise your vehicle for you.',
-    image: '/car_7.jpg',
+    image: '/car_7.webp',
   },
   {
     title: 'Alloy Wheels',
     description:
       'Alloy wheels can dramatically change your cars overall appearance. We have a wide range of brand new alloy wheels from 16" to 22" on offer and you can even complete the look with the tyres that we have available to suit your chosen alloy wheel size. What\'s more, we will also professionally fit them for you.',
-    image: '/prestige-performance-car-nissan-gtr.jpg',
+    image: '/prestige-performance-car-nissan-gtr.webp',
   },
   {
     title: 'Privacy Glass',
     description:
       'Privacy glass and window tinting enhance your vehicle\'s safety and style while protecting against sun damage and reducing interior fading. Our professional fitting team ensures a flawless installation that seamlessly matches factory tints. We provide expert advice on the best shade to complement your car\'s appearance and meet your needs for privacy and security.',
-    image: '/car_3.jpeg',
+    image: '/car_3.webp',
   },
   {
     title: 'Alloy Wheel Refurb',
     description:
       'With our complete refurbishment process we can also transform alloy wheels from the usual wear and tear back in to immaculate condition looking as good as new keeping your car prestige looking.',
-    image: '/car_4.jpg',
+    image: '/car_4.webp',
   },
   {
     title: 'Full Vehicle Resprays',
     description:
       'We also have professional re-spray facilities — we are highly equipped to re-spray vehicles and re-spray cars to be colour code i.e. to moulding, bumpers etc. If you are interested in any of the services above, give us a call for a friendly chat where we can discuss your requirements and provide you with a quote.',
-    image: '/car_5.jpg',
+    image: '/car_5.webp',
   },
 ]
 
@@ -90,7 +90,7 @@ export default function ServicesPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/prestige-performance-car-nissan-gtr.jpg')" }}
+          style={{ backgroundImage: "url('/prestige-performance-car-nissan-gtr.webp')" }}
         />
         <div className="absolute inset-0 bg-black/60" />
 

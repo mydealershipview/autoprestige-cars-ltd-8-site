@@ -96,7 +96,7 @@ export default async function ContactPage() {
         {/* Background image */}
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/car_3.jpeg')" }}
+          style={{ backgroundImage: "url('/car_3.webp')" }}
         />
         {/* Dark overlay */}
         <div className="absolute inset-0 bg-black/55" />
@@ -130,7 +130,7 @@ export default async function ContactPage() {
       <section
         className="relative py-16 px-4"
         style={{
-          backgroundImage: "url('/prestige-performance-car-nissan-gtr.jpg')",
+          backgroundImage: "url('/prestige-performance-car-nissan-gtr.webp')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}

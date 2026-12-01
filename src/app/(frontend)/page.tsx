@@ -92,7 +92,7 @@ const Home = async () => {
           loop
           playsInline
           preload="auto"
-          poster="/hero-poster.png"
+          poster="/hero-poster.webp"
         >
           {/* <source src="/hero_mobile.webm" type="video/webm" media="(max-width: 768px)" />
           <source src="/hero_video.mp4" type="video/mp4" /> */}
@@ -136,7 +136,7 @@ const Home = async () => {
       <section className="relative h-screen w-full overflow-clip flex items-end">
         <div className="absolute inset-0 z-0">
           <img 
-            src="/prestige-performance-car-nissan-gtr.jpg" 
+            src="/prestige-performance-car-nissan-gtr.webp" 
             alt="Online Showroom — Browse prestige and performance cars at Autoprestige Cars" 
             className="w-full h-full object-cover"
             width="1920"
@@ -167,7 +167,7 @@ const Home = async () => {
       <section className="relative h-screen w-full overflow-clip flex items-end">
         <div className="absolute inset-0 z-0">
           <img 
-            src="/prestige-car-finance-ferrari.png" 
+            src="/prestige-car-finance-ferrari.webp" 
             alt="Car Finance — Apply for competitive finance packages at Autoprestige Cars" 
             className="w-full h-full object-cover"
             width="1920"
@@ -198,7 +198,7 @@ const Home = async () => {
       <section className="relative h-screen w-full overflow-clip flex items-end md:pb-8">
         <div className="absolute inset-0 z-0">
           <img 
-            src="/car_3.jpeg" 
+            src="/car_3.webp" 
             alt="Extended warranty coverage — in-house warranty for prestige vehicles at Autoprestige Cars" 
             className="w-full h-full object-cover"
             width="1920"
@@ -226,7 +226,7 @@ const Home = async () => {
       <section className="relative h-screen w-full overflow-clip flex items-end">
         <div className="absolute inset-0 z-0">
           <img 
-            src="/car_4.jpg" 
+            src="/car_4.webp" 
             alt="Sell your car — get a competitive valuation for your prestige or performance vehicle at Autoprestige Cars" 
             className="w-full h-full object-cover"
             width="1920"
@@ -257,7 +257,7 @@ const Home = async () => {
       <section className="relative h-screen w-full overflow-clip flex items-end">
         <div className="absolute inset-0 z-0">
           <img 
-            src="/car_5.jpg" 
+            src="/car_5.webp" 
             alt={`Welcome to ${displayName} — purveyors of fine automobiles, prestige and performance vehicles in Bradford, West Yorkshire`} 
             className="w-full h-full object-cover"
             width="1920"

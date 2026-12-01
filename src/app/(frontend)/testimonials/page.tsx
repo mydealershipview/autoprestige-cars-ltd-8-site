@@ -28,7 +28,7 @@ export default function ReviewsPage() {
       <div className="relative h-[55vh] min-h-[380px] flex items-center justify-center overflow-hidden">
         {/* Background image */}
         <Image
-          src="/car_4.jpg"
+          src="/car_4.webp"
           alt="Cars in showroom"
           fill
           priority
