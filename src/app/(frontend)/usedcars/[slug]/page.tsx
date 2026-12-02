@@ -12,6 +12,41 @@ import type { Metadata } from 'next'
 import VehicleClient from './_components/VehicleClient'
 import { getDealershipInfo } from '@/lib/services/dealership.service'
 import { mapDealershipInfoToContactData, showroomTown } from '@/utilities/dealershipInfo'
+// The site's address for canonical links, and its share image (as the homepage)
+const canonicalUrl = (path: string) => new URL(path, 'https://autoprestigecars.co.uk/').toString()
+const defaultOgImage = canonicalUrl('/website-template-OG.webp')
+const dealerBrand = 'Autoprestige Cars'
+import { getDmsWebsiteVehicles } from '@/lib/services/dmsWebsiteStock'
+import StockLandingPage, { LANDING_DEALER } from '@/components/StockLandingPage'
+import { findMakePage, landingMeta, type LandingPage } from '@/utilities/stockLandingPages'
+
+/**
+ * /usedcars/{make} (e.g. /usedcars/ford) is a make landing page when that make is in stock (website spec §4).
+ * Car addresses end in the car's year and stock ID, so they never match a make: for them this returns null and
+ * the car page works exactly as before. If the stock can't be read, the address is treated as a car page.
+ */
+async function makeLandingPage(slug: string): Promise<LandingPage | null> {
+  if (!/^[a-z0-9-]+$/.test(slug)) return null
+  try {
+    return findMakePage(await getDmsWebsiteVehicles('live'), slug)
+  } catch (error) {
+    console.error('Make landing page: stock unavailable', error)
+    return null
+  }
+}
+
+/** Title, description, canonical and robots for a make or make + model landing page. */
+function landingPageMetadata(page: LandingPage): Metadata {
+  const { title, description } = landingMeta(page, LANDING_DEALER)
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: canonicalUrl(page.path) },
+    // Spec §4: fewer than 3 cars is a thin page: kept for visitors, not offered to search engines
+    robots: page.indexable ? undefined : { index: false, follow: true },
+    openGraph: { title, description, url: canonicalUrl(page.path), type: 'website', locale: 'en_GB', images: [{ url: defaultOgImage, alt: dealerBrand }] },
+  }
+}
 
 
 interface VehicleResponse {
@@ -42,6 +77,8 @@ interface VehicleResponse {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
+  const landing = await makeLandingPage(slug)
+  if (landing) return landingPageMetadata(landing)
   const dealership = await getDealershipInfo()
   const dealershipName = dealership.name
   const dealershipCity = showroomTown(dealership)
@@ -137,6 +174,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function IndividualListingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
+  const landing = await makeLandingPage(slug)
+  if (landing) return <StockLandingPage page={landing} />
   const dealership = await getDealershipInfo()
   const contactData = mapDealershipInfoToContactData(dealership)
 

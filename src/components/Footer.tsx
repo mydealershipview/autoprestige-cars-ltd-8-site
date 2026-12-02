@@ -14,9 +14,11 @@ interface FooterProps {
   models: Model[]
   /** Live Google rating (null when Google can't be read: the line is not shown) */
   googleRating?: { rating: number; count: number; placeUri?: string } | null
+  /** Make landing pages with 3+ cars in stock (Browse by make row) */
+  makeLinks?: { path: string; make: string }[]
 }
 
-export default function Footer({ contactData, dealershipName, googleRating }: FooterProps) {
+export default function Footer({ contactData, dealershipName, googleRating, makeLinks = [] }: FooterProps) {
   const primaryPhone = contactData?.phoneNumbers?.find(p => p.isPrimary) ?? contactData?.phoneNumbers?.[0]
   const primaryEmail = contactData?.emailAddresses?.find(e => e.isPrimary) ?? contactData?.emailAddresses?.[0]
   const address = contactData?.businessAddress
@@ -195,7 +197,22 @@ export default function Footer({ contactData, dealershipName, googleRating }: Fo
           </p>
         </div>
 
-        {/* Areas we cover: links to the area pages (website spec section 6) */}
+        {/* Browse by make: links to the make landing pages with 3+ cars (website spec sections 3 and 4) */}
+          {makeLinks.length > 0 && (
+            <div className="mb-6 text-center">
+              <p className="text-[10px] md:text-xs text-gray-300 tracking-widest uppercase mb-2">Browse by make</p>
+              <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-[10px] md:text-xs text-gray-400">
+                {makeLinks.map(({ path, make }, index) => (
+                  <span key={path} className="inline-flex items-center gap-2">
+                    {index > 0 && <span className="text-white/20">|</span>}
+                    <Link href={path} className="hover:text-blue-400 !transition-colors">Used {make}</Link>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Areas we cover: links to the area pages (website spec section 6) */}
         <div className="mb-6 text-center">
           <p className="text-[10px] md:text-xs text-gray-300 tracking-widest uppercase mb-2">Areas we cover</p>
           <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-[10px] md:text-xs text-gray-400">
