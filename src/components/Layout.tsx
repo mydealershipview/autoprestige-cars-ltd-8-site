@@ -1,3 +1,4 @@
+import { getGoogleReviews } from '@/lib/services/googleReviews'
 import { getDmsWebsiteVehicles } from '@/lib/services/dmsWebsiteStock'
 import { extractMakesAndModelsFromVehicles } from '@/utilities/make-model'
 import React from 'react'
@@ -24,8 +25,19 @@ const Layout = async ({ children }: Props) => {
   const contactData = mapDealershipInfoToContactData(dealership)
   const { makes, models } = await fetchAvailableMakesAndModels()
 
+  // Live Google rating for the footer on every page (website spec §7); null when Google can't be read
+  const google = await getGoogleReviews()
+  const googleRating = google ? { rating: google.rating, count: google.count, placeUri: google.placeUri } : null
+
   return (
     <>
+      {/* Accessibility (spec §8): keyboard users can jump past the menu */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-black focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <Navigation
         contactData={contactData}
         dealershipName={dealership.name}
@@ -35,8 +47,12 @@ const Layout = async ({ children }: Props) => {
         makes={makes || []}
         models={models || []}
       />
-      {children}
+      {/* overflow-x-clip: nothing may make phones scroll sideways (clip keeps sticky elements working) */}
+      <div id="main-content" tabIndex={-1} className="outline-none overflow-x-clip">
+        {children}
+      </div>
       <Footer
+        googleRating={googleRating}
         contactData={contactData}
         dealershipName={dealership.name}
         makes={makes}

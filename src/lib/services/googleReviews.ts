@@ -13,6 +13,8 @@
  * returns null, so the reviews section is simply not shown, and the reason is logged (never fake reviews).
  */
 
+import { PHASE_PRODUCTION_BUILD } from 'next/constants'
+
 const KEY_ENV = 'GOOGLE_PLACES_API_KEY'
 const FRESH_MS = 12 * 60 * 60 * 1000
 const MAX_STALE_MS = 48 * 60 * 60 * 1000
@@ -145,6 +147,10 @@ function refresh(key: string): Promise<GoogleReviewsData> {
 
 /** The dealer's live Google rating, count and latest reviews, or null when they can't be shown. */
 export async function getGoogleReviews(): Promise<GoogleReviewsData | null> {
+  // Not while the site is being built: the build renders pages in several worker processes, each with its own
+  // memory, so every deploy could use several of the 30 daily Google calls. Pages get the reviews on their first
+  // refresh once live (homepage and area pages within a minute, the reviews page within the hour).
+  if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return null
   const key = process.env[KEY_ENV]
   if (!key) {
     if (!missingKeyLogged) {
