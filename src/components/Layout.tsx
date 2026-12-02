@@ -28,7 +28,7 @@ const Layout = async ({ children }: Props) => {
 
   // Make landing pages with 3+ cars, for the footer's Browse by make row (website spec 3/4)
   const makeLinks = await getDmsWebsiteVehicles('live')
-    .then((stock) => indexableLandingPages(stock).filter((page) => !page.model).map((page) => ({ path: page.path, make: page.make })))
+    .then((stock) => indexableLandingPages(stock).filter((page) => page.kind === 'make').map((page) => ({ path: page.path, make: page.make })))
     .catch((error) => {
       console.error('Footer make links: stock unavailable', error)
       return []

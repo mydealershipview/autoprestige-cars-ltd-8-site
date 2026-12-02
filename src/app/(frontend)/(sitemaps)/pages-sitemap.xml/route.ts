@@ -144,7 +144,7 @@ const getPagesSitemap = unstable_cache(
       })),
     ]
   },
-  ['pages-sitemap'],
+  ['pages-sitemap-landing-v2'],
   {
     tags: ['pages-sitemap'],
     revalidate: 86400, // Revalidate daily since these are static pages

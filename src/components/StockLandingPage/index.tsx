@@ -3,9 +3,11 @@ import type { AutoTraderVehicle } from '@/utilities/autotrader'
 import { formatPrice, generateVehicleSlug } from '@/utilities/formatVehicleData'
 // The site's address for canonical links and structured data
 const canonicalUrl = (path: string) => new URL(path, 'https://autoprestigecars.co.uk/').toString()
-import { carModel, carPrice, landingIntro, landingName, slugify, type LandingPage } from '@/utilities/stockLandingPages'
+import { carMake, carModel, carPrice, landingIntro, slugify, type LandingPage } from '@/utilities/stockLandingPages'
 
 export const LANDING_DEALER = { name: 'Autoprestige Cars', town: 'Bradford' }
+/** The all-cars page; car pages and landing pages sit under it */
+const USED = '/usedcars'
 
 const SHOWROOM = {
   address: "Rosse Street, Bradford, West Yorkshire BD8 9AS",
@@ -14,23 +16,29 @@ const SHOWROOM = {
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Autoprestige+Cars+Rosse+Street+Bradford+BD8+9AS"
 }
 
-/** Make or make + model landing page (website spec §4): unique H1 and intro from the stock, every matching car. */
+/** Stock landing page (website spec §4: make, make + model, body type, fuel, price band): unique H1 and intro
+ * from the stock, links to narrower pages, every matching car. */
 export default function StockLandingPage({ page }: { page: LandingPage }) {
-  const name = landingName(page)
   const cars = [...page.cars].sort((a, b) => (carPrice(a) ?? Infinity) - (carPrice(b) ?? Infinity))
-  const listingQuery = new URLSearchParams({ make: page.make, ...(page.model ? { model: page.model } : {}) }).toString()
-  // On a make page: links to that make's model pages
-  const models = page.model
-    ? []
-    : [...new Map(page.cars.filter((car) => carModel(car)).map((car) => [slugify(carModel(car)), carModel(car)])).entries()]
-        .map(([slug, model]) => ({ slug, model, count: page.cars.filter((car) => slugify(carModel(car)) === slug).length }))
-        .sort((a, b) => a.model.localeCompare(b.model))
+  const listingQuery = new URLSearchParams(page.filters).toString()
+  // A make page links to its model pages; a body type, fuel or price page links to the make pages
+  const countBy = (value: (car: AutoTraderVehicle) => string) =>
+    [...new Map(page.cars.filter((car) => value(car)).map((car) => [slugify(value(car)), value(car)])).entries()]
+      .map(([slug, text]) => ({ slug, text, count: page.cars.filter((car) => slugify(value(car)) === slug).length }))
+      .sort((a, b) => a.text.localeCompare(b.text))
+  const links =
+    page.kind === 'make'
+      ? { heading: `${page.make} models in stock`, items: countBy(carModel).map((item) => ({ ...item, href: `${USED}/${page.makeSlug}/${item.slug}` })) }
+      : page.kind === 'model'
+        ? { heading: '', items: [] }
+        : { heading: 'Makes in stock', items: countBy(carMake).map((item) => ({ ...item, href: `${USED}/${item.slug}` })) }
 
   const crumbs = [
     { name: 'Home', path: '/' },
-    { name: 'Used cars', path: '/usedcars' },
-    { name: page.make, path: `/usedcars/${page.makeSlug}` },
-    ...(page.model ? [{ name: page.model, path: page.path }] : []),
+    { name: 'Used cars', path: USED },
+    ...(page.kind === 'make' || page.kind === 'model'
+      ? [{ name: page.make, path: `${USED}/${page.makeSlug}` }, ...(page.model ? [{ name: page.model, path: page.path }] : [])]
+      : [{ name: page.label, path: page.path }]),
   ]
   const structuredData = {
     '@context': 'https://schema.org',
@@ -59,14 +67,14 @@ export default function StockLandingPage({ page }: { page: LandingPage }) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
             <div className="lg:col-span-2">
               <h1 className="text-4xl md:text-6xl font-black uppercase tracking-[0.08em] text-white mb-6">
-                Used {name} {page.model ? '' : 'cars '}in {LANDING_DEALER.town}
+                Used {page.heading} in {LANDING_DEALER.town}
               </h1>
               <p className="text-lg leading-relaxed text-zinc-300 mb-5">{landingIntro(page, LANDING_DEALER)}</p>
               <p className="text-lg leading-relaxed text-zinc-300">
-                <Link href={`/usedcars?${listingQuery}`} className="text-blue-400 font-semibold hover:underline">
+                <Link href={`${USED}?${listingQuery}`} className="text-blue-400 font-semibold hover:underline">
                   Search these cars with filters
                 </Link>{' '}
-                or <Link href="/usedcars" className="text-blue-400 font-semibold hover:underline">see all our cars</Link>.
+                or <Link href={USED} className="text-blue-400 font-semibold hover:underline">see all our cars</Link>.
               </p>
             </div>
 
@@ -84,14 +92,14 @@ export default function StockLandingPage({ page }: { page: LandingPage }) {
             </aside>
           </div>
 
-          {models.length > 1 && (
+          {links.items.length > 1 && (
             <section className="mt-12" aria-labelledby="models-heading">
-              <h2 id="models-heading" className="text-xl font-bold text-white mb-4">{page.make} models in stock</h2>
+              <h2 id="models-heading" className="text-xl font-bold text-white mb-4">{links.heading}</h2>
               <ul className="flex flex-wrap gap-3">
-                {models.map(({ slug, model, count }) => (
+                {links.items.map(({ slug, text, count, href }) => (
                   <li key={slug}>
-                    <Link href={`/usedcars/${page.makeSlug}/${slug}`} className="inline-flex rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white hover:border-[#0c6dff] hover:text-blue-400">
-                      {model} ({count})
+                    <Link href={href} className="inline-flex rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white hover:border-[#0c6dff] hover:text-blue-400">
+                      {text} ({count})
                     </Link>
                   </li>
                 ))}
@@ -101,14 +109,14 @@ export default function StockLandingPage({ page }: { page: LandingPage }) {
 
           <section className="mt-12" aria-labelledby="cars-heading">
             <h2 id="cars-heading" className="text-2xl md:text-3xl font-bold text-white mb-6">
-              {cars.length} used {name} {cars.length === 1 ? 'car' : 'cars'} in stock
+              {cars.length} {cars.length === 1 ? 'car' : 'cars'} in stock
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {cars.map((car: AutoTraderVehicle) => {
                 const image = car.media?.images?.[0]?.href
                 const title = [car.vehicle.yearOfManufacture, car.vehicle.make || car.vehicle.standard?.make, car.vehicle.model || car.vehicle.standard?.model].filter(Boolean).join(' ')
                 return (
-                  <Link key={car.metadata.stockId} href={`/usedcars/${generateVehicleSlug(car)}`} className="group rounded-xl border border-white/10 bg-[#111111] overflow-hidden hover:border-[#0c6dff] transition-colors">
+                  <Link key={car.metadata.stockId} href={`${USED}/${generateVehicleSlug(car)}`} className="group rounded-xl border border-white/10 bg-[#111111] overflow-hidden hover:border-[#0c6dff] transition-colors">
                     <div className="aspect-[4/3] bg-[#1a1a1a] overflow-hidden">
                       {image ? (
                         // eslint-disable-next-line @next/next/no-img-element
