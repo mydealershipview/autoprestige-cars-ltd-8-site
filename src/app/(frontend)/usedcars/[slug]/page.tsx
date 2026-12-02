@@ -101,17 +101,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const description = `${year ? `${year} ` : ''}${make} ${model}${mileageText}. ${fuelType ? `${fuelType} engine` : ''}${transmission ? `, ${transmission} transmission` : ''}${bodyType ? `, ${bodyType} body style` : ''}. Quality used car with finance options available at ${dealershipName}.`
 
 
+    // A sold car's title and description must not offer it for sale or quote its price (as on the other sites).
+    const sold = vehicle.metadata?.lifecycleState === 'SOLD'
+    const vehicleName = `${year ? `${year} ` : ''}${make} ${model}`
+    const soldDescription = `This ${vehicleName} has been sold by ${dealershipName}. See similar cars in stock now.`
+
     return {
       // Habib 02/12/2026: sold cars are hidden from search engines (links still followed to similar cars)
-      ...(vehicle.metadata?.lifecycleState === 'SOLD' ? { robots: { index: false, follow: true } } : {}),
-      title:
-        title.length > 60
+      ...(sold ? { robots: { index: false, follow: true } } : {}),
+      title: sold
+        ? `${vehicleName} - Sold | ${dealershipName}`
+        : title.length > 60
           ? `Buy Used ${year ? `${year} ` : ''}${make} ${model} | ${dealershipName}`
           : title,
-      description: description.length > 160 ? description.substring(0, 157) + '...' : description,
+      description: sold ? soldDescription : description.length > 160 ? description.substring(0, 157) + '...' : description,
       openGraph: {
-        title: `${year ? `${year} ` : ''}${make} ${model}${priceText}`,
-        description: `Premium quality ${make} ${model}${mileageText} available at ${dealershipName}. Finance options and part exchange welcome.`,
+        title: sold ? `${vehicleName} - Sold` : `${year ? `${year} ` : ''}${make} ${model}${priceText}`,
+        description: sold ? soldDescription : `Premium quality ${make} ${model}${mileageText} available at ${dealershipName}. Finance options and part exchange welcome.`,
         type: 'website',
         locale: 'en_GB',
         images: vehicle.media?.images?.length > 0 ? [
