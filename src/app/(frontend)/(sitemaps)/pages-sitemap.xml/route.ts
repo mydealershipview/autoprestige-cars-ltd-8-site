@@ -1,6 +1,7 @@
 import { getServerSideURL } from '@/utilities/getURL'
 import { getServerSideSitemap } from 'next-sitemap'
 import { unstable_cache } from 'next/cache'
+import { AREA_PAGES } from '@/utilities/areaPages'
 
 const getPagesSitemap = unstable_cache(
   async () => {
@@ -121,7 +122,16 @@ const getPagesSitemap = unstable_cache(
     ]
 
 
-    return staticPages
+    // Area pages ("/used-cars-leeds" etc., website spec section 6)
+    return [
+      ...staticPages,
+      ...AREA_PAGES.map(({ slug }) => ({
+        loc: `${SITE_URL}/${slug}`,
+        lastmod: dateFallback,
+        changefreq: 'weekly' as const,
+        priority: 0.6,
+      })),
+    ]
   },
   ['pages-sitemap'],
   {
