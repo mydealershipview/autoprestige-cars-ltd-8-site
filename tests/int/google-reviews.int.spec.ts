@@ -56,6 +56,14 @@ describe('Google reviews (website spec section 7)', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it('never calls Google while the site is being built (protects the 30-a-day cap)', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build')
+    mockGoogle()
+    const { getGoogleReviews } = await import('@/lib/services/googleReviews')
+    expect(await getGoogleReviews()).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('never shows another business: the place name must be this dealer', async () => {
     mockGoogle(place({ displayName: { text: 'Another Garage' } }))
     const { getGoogleReviews } = await import('@/lib/services/googleReviews')

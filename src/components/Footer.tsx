@@ -12,9 +12,11 @@ interface FooterProps {
   dealershipName?: string
   makes: Make[]
   models: Model[]
+  /** Live Google rating (null when Google can't be read: the line is not shown) */
+  googleRating?: { rating: number; count: number; placeUri?: string } | null
 }
 
-export default function Footer({ contactData, dealershipName }: FooterProps) {
+export default function Footer({ contactData, dealershipName, googleRating }: FooterProps) {
   const primaryPhone = contactData?.phoneNumbers?.find(p => p.isPrimary) ?? contactData?.phoneNumbers?.[0]
   const primaryEmail = contactData?.emailAddresses?.find(e => e.isPrimary) ?? contactData?.emailAddresses?.[0]
   const address = contactData?.businessAddress
@@ -214,6 +216,21 @@ export default function Footer({ contactData, dealershipName }: FooterProps) {
           <span className="hidden sm:inline text-white/20">|</span>
           <span>FCA No. 715892</span>
         </div>
+
+        {/* Live Google rating on every page (website spec §7: rating and count site-wide) */}
+        {googleRating && (
+          <p className="mb-4 text-center text-sm text-gray-300">
+            <span aria-hidden className="text-amber-400">★</span>{' '}
+            <span className="font-semibold text-white">{googleRating.rating.toFixed(1)}</span> from{' '}
+            {googleRating.placeUri ? (
+              <a href={googleRating.placeUri} target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-400">
+                {googleRating.count.toLocaleString('en-GB')} Google reviews
+              </a>
+            ) : (
+              <>{googleRating.count.toLocaleString('en-GB')} Google reviews</>
+            )}
+          </p>
+        )}
 
         {/* Bottom Legal Links */}
         <div className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4 text-[10px] md:text-xs text-gray-400 tracking-wider">

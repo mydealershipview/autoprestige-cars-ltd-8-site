@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import LatestCars from '@/components/LatestCars'
 import { Metadata } from 'next'
 import { getDealershipInfo } from '@/lib/services/dealership.service'
 
@@ -15,9 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function NotFound() {
+export default async function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black text-white">
+    <div className="min-h-screen flex items-center justify-center bg-black py-24 text-white">
       <div className="text-center px-4">
         <div className="mb-6 relative">
           <h1 className="text-8xl md:text-9xl font-black tracking-[0.2em] text-white/5 mx-auto">404</h1>
@@ -43,6 +44,12 @@ export default function NotFound() {
           >
             Browse Showroom
           </Link>
+        </div>
+
+        {/* Website spec §5: the 404 page shows the latest stock */}
+        <div className="mx-auto mt-14 max-w-6xl">
+          <h3 className="mb-6 text-xl font-black uppercase tracking-widest">Latest arrivals</h3>
+          <LatestCars count={3} />
         </div>
       </div>
     </div>
