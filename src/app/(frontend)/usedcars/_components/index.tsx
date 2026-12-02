@@ -27,6 +27,8 @@ import {
 import { toWishlistVehicle } from '@/utilities/wishlistVehicle'
 import NotifyMeForm from './NotifyMeForm'
 import { stockAlertsEnabled } from '@/utilities/stockAlerts'
+// Type only: listingsQuery itself runs on the server (page.tsx)
+import type { ListingsPageData } from '@/utilities/listingsQuery'
 
 const SoldVehiclesShowcase = dynamic(() => import('./SoldVehiclesShowcase'), {
   ssr: false,
@@ -41,6 +43,8 @@ const SoldVehiclesShowcase = dynamic(() => import('./SoldVehiclesShowcase'), {
 
 interface UsedCarsComponentProps {
   listingsData?: unknown
+  /** First page of cars from the server (same query as /api/listings); null = load in the browser */
+  initialData?: ListingsPageData | null
 }
 
 type ExtendedModel = Model & {
@@ -55,11 +59,14 @@ interface ReserveVehicleData {
   stockId?: string
 }
 
-export default function UsedCarsComponent({ listingsData: _listingsData }: UsedCarsComponentProps) {
+export default function UsedCarsComponent({ listingsData: _listingsData, initialData }: UsedCarsComponentProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const [listings, setListings] = useState<AutoTraderVehicle[]>([])
+  // Start from the server's first page when there is one, so the cars are in the first HTML
+  const [listings, setListings] = useState<AutoTraderVehicle[]>(initialData?.results ?? [])
+  // The server already loaded the first page: skip the browser's first identical fetch
+  const skipFirstFetch = useRef(!!initialData)
   const {
     vehicles: showcaseSoldVehicles,
     loading: showcaseLoading,
@@ -69,24 +76,28 @@ export default function UsedCarsComponent({ listingsData: _listingsData }: UsedC
   const [reserveVehicle, setReserveVehicle] = useState<ReserveVehicleData | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [totalResults, setTotalResults] = useState(0)
+  const [totalResults, setTotalResults] = useState(initialData?.totalResults ?? 0)
   const [pageSize] = useState(20)
   const { toggleWishlist, isInWishlist, wishlistCount } = useWishlist()
 
-  // Sorting state
-  const [sortBy, setSortBy] = useState('price')
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
+  // Sorting state (from the URL straight away, as the server sorted the first page)
+  const [sortBy, setSortBy] = useState(() => searchParams.get('sortBy') || 'price')
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(() => (searchParams.get('sortOrder') || 'desc') as 'asc' | 'desc')
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('')
 
   // Make and Model state
-  const [makes, setMakes] = useState<Make[]>([])
-  const [models, setModels] = useState<ExtendedModel[]>([])
-  const [allModels, setAllModels] = useState<ExtendedModel[]>([])
-  const [makesModelsLoaded, setMakesModelsLoaded] = useState(false)
+  const [makes, setMakes] = useState<Make[]>((initialData?.availableMakes as Make[] | undefined) ?? [])
+  const [models, setModels] = useState<ExtendedModel[]>(() => {
+    const selectedMake = searchParams.get('make') || ''
+    const makeObj = selectedMake ? initialData?.availableMakes?.find((make: any) => make.name === selectedMake) : undefined
+    return makeObj ? ((initialData?.availableModels ?? []) as any[]).filter((model: any) => model.makeId === (makeObj as any).makeId) : []
+  })
+  const [allModels, setAllModels] = useState<ExtendedModel[]>((initialData?.availableModels as ExtendedModel[] | undefined) ?? [])
+  const [makesModelsLoaded, setMakesModelsLoaded] = useState(!!initialData?.availableModels)
   // Filter values of every car in stock, for the live option counts (null until loaded)
-  const [facets, setFacets] = useState<FacetRow[] | null>(null)
+  const [facets, setFacets] = useState<FacetRow[] | null>(initialData?.facets ?? null)
   
   // Get current page from URL params
   const currentPage = parseInt(searchParams.get('page') || '1', 10)
@@ -185,6 +196,10 @@ export default function UsedCarsComponent({ listingsData: _listingsData }: UsedC
 
   // Load listings on component mount and when parameters change
   useEffect(() => {
+    if (skipFirstFetch.current) {
+      skipFirstFetch.current = false
+      return
+    }
     fetchListings(currentPage, filters, sortBy, sortOrder)
   }, [
     currentPage,
