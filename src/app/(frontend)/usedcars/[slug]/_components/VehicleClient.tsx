@@ -436,6 +436,10 @@ export default function VehicleClient({
               <div>
                 <p className="text-xs uppercase tracking-[0.12em] text-zinc-400">Est. Monthly</p>
                 <p className="text-3xl font-bold text-blue-400">{price ? `${calculateMonthlyPayment(price)}/mo` : 'N/A'}</p>
+                {price && (
+                  // Habib 02/12/2026: the monthly figure is worked out on 20% deposit over 60 months
+                  <p className="mt-1 text-[12px] text-zinc-300">20% deposit, 60 months</p>
+                )}
                 {wasPrice && <p className="mt-1 text-xs text-zinc-400 line-through">Was £{new Intl.NumberFormat('en-GB').format(wasPrice)}</p>}
                 {price && !websiteOnly && (
                   <p className="mt-1.5 text-[12px] font-medium text-zinc-200 leading-snug">

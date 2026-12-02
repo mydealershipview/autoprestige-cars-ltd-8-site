@@ -1206,6 +1206,8 @@ export default function UsedCarsComponent({ listingsData: _listingsData, initial
                                   </span>
                                 </div>
                                 <p className="text-sm font-bold text-blue-400 leading-tight">{monthlyPrice}/mo</p>
+                                {/* Habib 02/12/2026: the monthly figure is worked out on 20% deposit over 60 months */}
+                                <p className="text-[8px] text-gray-300 font-medium leading-tight mt-0.5">20% deposit, 60 months</p>
                                 <p className="text-[8px] text-gray-200 font-medium leading-tight mt-0.5">
                                   For illustration only ·{' '}
                                   <Link
