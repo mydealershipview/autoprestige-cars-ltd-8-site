@@ -159,7 +159,7 @@ const FinanceApplicationForm = () => {
 
       {/* Representative example */}
       <p className="text-[10px] text-zinc-600 leading-relaxed text-center">
-        Finance is subject to status. Representative example: 8.9% APR. Based on a cash price of £20,995, 10% deposit (£2,099.50), 60 monthly repayments of £466.24. Total amount payable £24,479.02. We are a credit broker, not a lender.
+        Finance is subject to status. Representative example: 8.9% APR. Based on a cash price of £20,995, 10% deposit (£2,099.50), 48 monthly repayments of £466.24. Total amount payable £24,479.02. We are a credit broker, not a lender.
       </p>
     </div>
   )
