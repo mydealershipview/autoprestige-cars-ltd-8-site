@@ -1,4 +1,5 @@
 import { getGoogleReviews } from '@/lib/services/googleReviews'
+import { indexableLandingPages } from '@/utilities/stockLandingPages'
 import { getDmsWebsiteVehicles } from '@/lib/services/dmsWebsiteStock'
 import { extractMakesAndModelsFromVehicles } from '@/utilities/make-model'
 import React from 'react'
@@ -25,6 +26,13 @@ const Layout = async ({ children }: Props) => {
   const contactData = mapDealershipInfoToContactData(dealership)
   const { makes, models } = await fetchAvailableMakesAndModels()
 
+  // Make landing pages with 3+ cars, for the footer's Browse by make row (website spec 3/4)
+  const makeLinks = await getDmsWebsiteVehicles('live')
+    .then((stock) => indexableLandingPages(stock).filter((page) => page.kind === 'make').map((page) => ({ path: page.path, make: page.make })))
+    .catch((error) => {
+      console.error('Footer make links: stock unavailable', error)
+      return []
+    })
   // Live Google rating for the footer on every page (website spec §7); null when Google can't be read
   const google = await getGoogleReviews()
   const googleRating = google ? { rating: google.rating, count: google.count, placeUri: google.placeUri } : null
@@ -51,7 +59,7 @@ const Layout = async ({ children }: Props) => {
       <div id="main-content" tabIndex={-1} className="outline-none overflow-x-clip">
         {children}
       </div>
-      <Footer
+      <Footer makeLinks={makeLinks}
         googleRating={googleRating}
         contactData={contactData}
         dealershipName={dealership.name}

@@ -2,6 +2,8 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { getServerSideSitemap } from 'next-sitemap'
 import { unstable_cache } from 'next/cache'
 import { AREA_PAGES } from '@/utilities/areaPages'
+import { getDmsWebsiteVehicles } from '@/lib/services/dmsWebsiteStock'
+import { indexableLandingPages } from '@/utilities/stockLandingPages'
 
 const getPagesSitemap = unstable_cache(
   async () => {
@@ -122,8 +124,17 @@ const getPagesSitemap = unstable_cache(
     ]
 
 
+    // Make and make + model landing pages with 3+ cars in stock (website spec 4); the rest is noindex
+    const landingPaths = await getDmsWebsiteVehicles('live')
+      .then((stock) => indexableLandingPages(stock).map((page) => page.path))
+      .catch((error) => {
+        console.error('Pages sitemap: stock unavailable, landing pages left out this time', error)
+        return [] as string[]
+      })
+
     // Area pages ("/used-cars-leeds" etc., website spec section 6)
     return [
+      ...landingPaths.map((path) => ({ loc: `${SITE_URL}${path}`, lastmod: dateFallback, changefreq: 'daily' as const, priority: 0.7 })),
       ...staticPages,
       ...AREA_PAGES.map(({ slug }) => ({
         loc: `${SITE_URL}/${slug}`,
@@ -133,7 +144,7 @@ const getPagesSitemap = unstable_cache(
       })),
     ]
   },
-  ['pages-sitemap'],
+  ['pages-sitemap-landing-v2'],
   {
     tags: ['pages-sitemap'],
     revalidate: 86400, // Revalidate daily since these are static pages

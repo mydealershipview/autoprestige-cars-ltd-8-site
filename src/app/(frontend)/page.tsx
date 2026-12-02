@@ -8,6 +8,7 @@ import { getDealershipInfo } from '@/lib/services/dealership.service'
 import { showroomAddress, showroomArea, showroomTown, siteDescription } from '@/utilities/dealershipInfo'
 import { getDmsFeaturedStockIds, getDmsWebsiteVehicles } from '@/lib/services/dmsWebsiteStock'
 import { FeaturedStock } from '@/components/home/FeaturedStock'
+import BrowseBy from '@/components/home/BrowseBy'
 import { CustomerReviews } from '@/components/home/CustomerReviews'
 import GoogleReviews from '@/components/reviews/GoogleReviews'
 
@@ -132,6 +133,8 @@ const Home = async () => {
 
       {/* Latest stock, in the first HTML (upgrade spec: highest priority). Hidden if the feed is down. */}
       {liveVehicles && <FeaturedStock vehicles={liveVehicles} featuredIds={featuredIds} />}
+      {/* Browse by make, body type, fuel and price (upgrade spec: homepage section 4, after featured stock) */}
+      <BrowseBy />
 
       {/* Online Showroom Section */}
       <section className="relative h-screen w-full overflow-clip flex items-end">
