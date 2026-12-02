@@ -102,6 +102,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 
     return {
+      // Habib 02/12/2026: sold cars are hidden from search engines (links still followed to similar cars)
+      ...(vehicle.metadata?.lifecycleState === 'SOLD' ? { robots: { index: false, follow: true } } : {}),
       title:
         title.length > 60
           ? `Buy Used ${year ? `${year} ` : ''}${make} ${model} | ${dealershipName}`
