@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { getDealershipInfo } from '@/lib/services/dealership.service'
 import { StarRating } from '@/components/StarRating'
 import { GOOGLE_REVIEW_URL, TESTIMONIALS } from '@/data/testimonials'
+import GoogleReviews from '@/components/reviews/GoogleReviews'
 
 export async function generateMetadata(): Promise<Metadata> {
   const dealership = await getDealershipInfo()
@@ -56,6 +57,9 @@ export default function ReviewsPage() {
           <div className="w-16 h-1 bg-blue-500 mx-auto" />
         </div>
       </div>
+
+      {/* Live Google reviews (upgrade spec §7: full Reviews page); the testimonials below stay */}
+      <GoogleReviews heading="Google reviews" limit={5} />
 
       {/* Intro */}
       <div className="py-16 px-4 text-center max-w-3xl mx-auto">

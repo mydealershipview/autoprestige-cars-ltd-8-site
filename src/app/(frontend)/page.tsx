@@ -9,6 +9,7 @@ import { showroomAddress, showroomArea, showroomTown, siteDescription } from '@/
 import { getDmsFeaturedStockIds, getDmsWebsiteVehicles } from '@/lib/services/dmsWebsiteStock'
 import { FeaturedStock } from '@/components/home/FeaturedStock'
 import { CustomerReviews } from '@/components/home/CustomerReviews'
+import GoogleReviews from '@/components/reviews/GoogleReviews'
 
 export async function generateMetadata(): Promise<Metadata> {
   const dealership = await getDealershipInfo()
@@ -284,8 +285,9 @@ const Home = async () => {
         </AnimatedCard>
       </section>
 
-      {/* Customer reviews (upgrade spec: after the story, before the FAQ) */}
-      <CustomerReviews />
+      {/* Customer reviews (upgrade spec: after the story, before the FAQ): live Google reviews; the site's
+          own testimonials when Google can't be read */}
+      <GoogleReviews fallback={<CustomerReviews />} />
 
       {/* FAQ & Trust Section — GEO-optimised for AI citation */}
       <section className="relative py-20 px-6 lg:px-12 bg-[#0a0a0a]">
