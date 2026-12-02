@@ -90,7 +90,9 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(serverUrl),
     title: {
       default: title,
-      template: `%s | ${dealership.name}`,
+      // Page titles already end with the dealer name, so the template adds nothing (it used to add it
+      // again: "Contact Us | Autoprestige Cars | Autoprestige Cars").
+      template: '%s',
     },
     description,
     authors: [{ name: dealership.name }],
