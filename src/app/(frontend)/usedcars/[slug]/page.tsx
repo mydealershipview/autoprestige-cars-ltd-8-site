@@ -10,6 +10,7 @@ import { AutoTraderVehicle } from '@/utilities/autotrader'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import VehicleClient from './_components/VehicleClient'
+import { vehicleSchema } from '@/utilities/vehicleSchema'
 import { getDealershipInfo } from '@/lib/services/dealership.service'
 import { mapDealershipInfoToContactData, showroomTown } from '@/utilities/dealershipInfo'
 // The site's address for canonical links, and its share image (as the homepage)
@@ -220,7 +221,11 @@ export default async function IndividualListingPage({ params }: { params: Promis
     contactData?.emailAddresses?.[0]?.email ||
     ''
 
+  const jsonLd = vehicleSchema(vehicle, canonicalUrl(`/usedcars/${slug}`))
+
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     <VehicleClient
       vehicle={vehicle}
       similarVehicles={vehicle.metadata?.lifecycleState === 'SOLD' ? similarProducts : []}
@@ -229,5 +234,6 @@ export default async function IndividualListingPage({ params }: { params: Promis
       whatsappNumber={whatsappNumber}
       emailAddress={contactEmail}
     />
+    </>
   )
 }

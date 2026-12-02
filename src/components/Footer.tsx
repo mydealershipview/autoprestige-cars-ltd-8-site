@@ -219,7 +219,7 @@ export default function Footer({ contactData, dealershipName, googleRating, make
             {AREA_LINKS.map(({ slug, town }, index) => (
               <span key={slug} className="inline-flex items-center gap-2">
                 {index > 0 && <span className="text-white/20">|</span>}
-                <Link href={`/${slug}`} className="hover:text-blue-400 !transition-colors">Used cars {town}</Link>
+                <Link href={`/${slug}`} className="inline-block py-1 hover:text-blue-400 !transition-colors">Used cars {town}</Link>
               </span>
             ))}
           </div>

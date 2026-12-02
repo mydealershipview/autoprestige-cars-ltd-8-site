@@ -260,6 +260,7 @@ export default async function ContactPage() {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label="WhatsApp us"
                     className="w-9 h-9 border border-white/20 flex items-center justify-center text-white/60 hover:border-blue-400 hover:text-blue-400 !transition-colors"
                   >
                     {platformIcon('whatsapp')}
@@ -267,6 +268,7 @@ export default async function ContactPage() {
                   <a
                     key="contact-form"
                     href="#contact-form"
+                    aria-label="Go to the contact form"
                     className="w-9 h-9 border border-white/20 flex items-center justify-center text-white/60 hover:border-blue-400 hover:text-blue-400 !transition-colors"
                   >
                     {platformIcon('form')}
