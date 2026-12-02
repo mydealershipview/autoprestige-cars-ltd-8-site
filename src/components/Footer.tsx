@@ -4,6 +4,7 @@ import { Phone, MapPin, Clock, MessageCircle, Facebook, Instagram, Youtube, Send
 import { ContactData } from "@/types/contact"
 import { Make, Model } from "@/utilities/types"
 import Link from "next/link"
+import { AREA_LINKS } from "@/utilities/areaLinks"
 import { OPENING_HOURS_LINES } from "@/data/openingHours"
 
 interface FooterProps {
@@ -190,6 +191,19 @@ export default function Footer({ contactData, dealershipName }: FooterProps) {
           <p>
             Authorised &amp; regulated by the Financial Conduct Authority for Consumer Credit. Finance subject to status — UK residents 18+ only. Guarantees may be required.
           </p>
+        </div>
+
+        {/* Areas we cover: links to the area pages (website spec section 6) */}
+        <div className="mb-6 text-center">
+          <p className="text-[10px] md:text-xs text-gray-300 tracking-widest uppercase mb-2">Areas we cover</p>
+          <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-[10px] md:text-xs text-gray-400">
+            {AREA_LINKS.map(({ slug, town }, index) => (
+              <span key={slug} className="inline-flex items-center gap-2">
+                {index > 0 && <span className="text-white/20">|</span>}
+                <Link href={`/${slug}`} className="hover:text-blue-400 !transition-colors">Used cars {town}</Link>
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Company Registration Numbers */}
