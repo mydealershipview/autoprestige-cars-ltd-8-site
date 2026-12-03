@@ -30,6 +30,7 @@ import { stockAlertsEnabled } from '@/utilities/stockAlerts'
 // Type only: listingsQuery itself runs on the server (page.tsx)
 import type { ListingsPageData } from '@/utilities/listingsQuery'
 import { estimateMonthly } from '@/utilities/financeEstimate'
+import FinanceRepresentativeExample from '@/components/FinanceRepresentativeExample'
 
 const SoldVehiclesShowcase = dynamic(() => import('./SoldVehiclesShowcase'), {
   ssr: false,
@@ -947,11 +948,7 @@ export default function UsedCarsComponent({ listingsData: _listingsData, initial
               We are a credit broker, not a lender. Representative Example:
             </p>
             <p className="text-[10px] text-gray-400 leading-relaxed max-w-5xl mx-auto">
-              Finance Product Type: Hire Purchase. The fixed interest rate of 8.9% is applied to a total credit
-              amount of £18,895.50 for a duration of 48 months. The cash price of the vehicle is £20,995.00, and
-              a deposit of £2,099.50 is required. The total amount to be paid over the term of the agreement is
-              £24,479.02, with monthly repayments of £466.24. The Representative APR of 8.9% represents the
-              overall cost of borrowing, including any additional charges.
+              <FinanceRepresentativeExample />
             </p>
           </div>
 
