@@ -26,6 +26,8 @@ export default function Analytics({ directGa4 }: { directGa4: boolean }) {
       if (href.includes('wa.me/') || href.includes('api.whatsapp.com/')) {
         trackEvent('whatsapp_click', { link_location: window.location.pathname })
       }
+      if (href.startsWith('mailto:')) trackEvent('email_click', { link_location: window.location.pathname })
+      if (/(google\.[a-z.]+\/maps|maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl|maps\.apple\.com)/i.test(href) && !/[?&]cid=/i.test(href)) trackEvent('click_directions', { link_location: window.location.pathname })
     }
     document.addEventListener('click', handleClick)
     return () => document.removeEventListener('click', handleClick)

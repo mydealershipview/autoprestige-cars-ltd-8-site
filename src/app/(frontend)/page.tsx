@@ -9,6 +9,7 @@ import { showroomAddress, showroomArea, showroomTown, siteDescription } from '@/
 import { getDmsFeaturedStockIds, getDmsWebsiteVehicles } from '@/lib/services/dmsWebsiteStock'
 import { FeaturedStock } from '@/components/home/FeaturedStock'
 import BrowseBy from '@/components/home/BrowseBy'
+import TrustStrip from '@/components/home/TrustStrip'
 import { CustomerReviews } from '@/components/home/CustomerReviews'
 import GoogleReviews from '@/components/reviews/GoogleReviews'
 
@@ -131,6 +132,8 @@ const Home = async () => {
         </div>
       </section>
 
+      {/* Trust strip: Google rating, FCA, warranty, years (upgrade spec: homepage section 2, right under the hero) */}
+      <TrustStrip />
       {/* Latest stock, in the first HTML (upgrade spec: highest priority). Hidden if the feed is down. */}
       {liveVehicles && <FeaturedStock vehicles={liveVehicles} featuredIds={featuredIds} />}
       {/* Browse by make, body type, fuel and price (upgrade spec: homepage section 4, after featured stock) */}
