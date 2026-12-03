@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { getDealershipInfo } from '@/lib/services/dealership.service'
 
 export const dynamic = 'force-dynamic'
@@ -101,11 +102,21 @@ export default function PrivacyPage() {
             </ul>
             <p className="mt-2">
               To exercise any of these rights, please contact us via our{' '}
+              <Link href="/contact" className="underline">contact page</Link>.
             </p>
           </section>
 
           <section>
-            <h2 className="text-lg font-bold tracking-wider uppercase text-white mb-2">8. Complaints</h2>
+            <h2 className="text-lg font-bold tracking-wider uppercase text-white mb-2">8. Who Looks After Your Data</h2>
+            <p>
+              Cars Unlimited Ltd, trading as Autoprestige, is the data controller for the personal information you give
+              us through this website. Our website and dealer management system are provided by MYDEALERSHIPVIEW, which
+              processes this information on our behalf as a data processor, only on our instructions.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold tracking-wider uppercase text-white mb-2">9. Complaints</h2>
             <p>
               If you have concerns about how we handle your data, you have the right to lodge a complaint with the
               Information Commissioner’s Office (ICO) at{' '}

@@ -6,6 +6,7 @@ import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/Fo
 import { trackEvent, trackLead } from '@/lib/analytics'
 
 import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Send } from 'lucide-react'
 import type { WebhookData } from '@/types/webhook'
 
@@ -17,6 +18,7 @@ export default function ContactForm() {
     message: '',
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const router = useRouter()
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -90,6 +92,8 @@ export default function ContactForm() {
       trackLead('contact')
       setSubmitted(true)
       setFormData({ fullName: '', email: '', phone: '', message: '' })
+      // Website spec: a dedicated success page after the form is sent
+      router.push('/thank-you')
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Something went wrong. Please try again.'
       setError(message)

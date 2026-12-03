@@ -6,6 +6,7 @@ import { FormHoneypot, honeypotValue, turnstileTokenFrom } from '@/components/Fo
 import { trackEvent, trackLead } from '@/lib/analytics'
 
 import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { CheckCircle } from 'lucide-react'
 import type { WebhookData } from '@/types/webhook'
 
@@ -21,6 +22,8 @@ interface ValuationFormState {
   model: string
   year: string
   recentValuation: string
+  condition: string
+  serviceHistory: string
   interestedMake: string
   interestedModel: string
   message: string
@@ -38,6 +41,8 @@ const initialState: ValuationFormState = {
   model: '',
   year: '',
   recentValuation: '',
+  condition: '',
+  serviceHistory: '',
   interestedMake: '',
   interestedModel: '',
   message: '',
@@ -107,6 +112,13 @@ function buildValuationPayload(formData: ValuationFormState, mode: ValuationMode
       mode === 'sell'
         ? 'Sell your car page: the customer wants to sell their car (no purchase).'
         : 'Vehicle valuation submitted from the part exchange page.',
+      // The DMS lead has no fields for these yet, so they go in the notes (website spec: part-ex form)
+      [
+        formData.condition ? `Condition: ${formData.condition}` : '',
+        formData.serviceHistory ? `Service history: ${formData.serviceHistory}` : '',
+      ]
+        .filter(Boolean)
+        .join(' | '),
       formData.message ? `Customer Message: ${formData.message}` : '',
     ]
       .filter(Boolean)
@@ -118,13 +130,14 @@ function buildValuationPayload(formData: ValuationFormState, mode: ValuationMode
 export type ValuationMode = 'part-exchange' | 'sell'
 
 export default function ValuationForm({ mode = 'part-exchange' }: { mode?: ValuationMode }) {
+  const router = useRouter()
   const [formData, setFormData] = useState<ValuationFormState>(initialState)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => {
     const { name, value } = e.target
     const normalizedValue = name === 'registration' ? value.toUpperCase() : value
@@ -159,6 +172,8 @@ export default function ValuationForm({ mode = 'part-exchange' }: { mode?: Valua
       trackLead('valuation')
       setSubmitted(true)
       setFormData(initialState)
+      // Website spec: a dedicated success page after the form is sent
+      router.push('/thank-you')
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
     } finally {
@@ -353,6 +368,38 @@ export default function ValuationForm({ mode = 'part-exchange' }: { mode?: Valua
               className={inputClass}
               placeholder="Amount in GBP"
             />
+          </div>
+          <div>
+            <label htmlFor="condition" className={labelClass}>Condition (Optional)</label>
+            <select
+              id="condition"
+              name="condition"
+              value={formData.condition}
+              onChange={handleChange}
+              className={`${inputClass} bg-black`}
+            >
+              <option value="">Select</option>
+              <option value="Excellent">Excellent</option>
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Poor">Poor</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="serviceHistory" className={labelClass}>Service History (Optional)</label>
+            <select
+              id="serviceHistory"
+              name="serviceHistory"
+              value={formData.serviceHistory}
+              onChange={handleChange}
+              className={`${inputClass} bg-black`}
+            >
+              <option value="">Select</option>
+              <option value="Full">Full</option>
+              <option value="Part">Part</option>
+              <option value="None">None</option>
+              <option value="Not sure">Not sure</option>
+            </select>
           </div>
         </div>
       </div>
