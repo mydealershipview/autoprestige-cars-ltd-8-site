@@ -9,6 +9,12 @@ export async function GET() {
     return getServerSideSitemap(vehicles.map(vehicle => ({
       loc: `${getServerSideURL()}/usedcars/${generateVehicleSlug(vehicle)}`,
       lastmod: vehicle.metadata.lastUpdated || new Date().toISOString(),
+      // Image sitemap (website spec): the car's photos, as on the car page
+      images: (vehicle.media?.images ?? [])
+        .map((image) => image?.href)
+        .filter((href): href is string => typeof href === 'string' && href.startsWith('https://'))
+        .slice(0, 10)
+        .map((href) => ({ loc: new URL(href) })),
     })))
   } catch {
     console.error('Vehicle sitemap stock feed unavailable')

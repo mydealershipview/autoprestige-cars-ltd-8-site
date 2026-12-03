@@ -105,7 +105,16 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-bold tracking-wider uppercase text-white mb-2">8. Complaints</h2>
+            <h2 className="text-lg font-bold tracking-wider uppercase text-white mb-2">8. Who Looks After Your Data</h2>
+            <p>
+              Cars Unlimited Ltd, trading as Autoprestige, is the data controller for the personal information you give
+              us through this website. Our website and dealer management system are provided by MYDEALERSHIPVIEW, which
+              processes this information on our behalf as a data processor, only on our instructions.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold tracking-wider uppercase text-white mb-2">9. Complaints</h2>
             <p>
               If you have concerns about how we handle your data, you have the right to lodge a complaint with the
               Information Commissioner’s Office (ICO) at{' '}
