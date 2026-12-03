@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { trackEvent } from '@/lib/analytics'
+import { watchListingSearches } from '@/lib/listingSearchTracking'
 
 export default function Analytics({ directGa4 }: { directGa4: boolean }) {
   const pathname = usePathname()
@@ -32,6 +33,9 @@ export default function Analytics({ directGa4 }: { directGa4: boolean }) {
     document.addEventListener('click', handleClick)
     return () => document.removeEventListener('click', handleClick)
   }, [])
+
+  // Search and filter events on the all-cars page (upgrade spec §9)
+  useEffect(() => watchListingSearches('/usedcars', (event, parameters) => trackEvent(event, parameters)), [])
 
   return null
 }
