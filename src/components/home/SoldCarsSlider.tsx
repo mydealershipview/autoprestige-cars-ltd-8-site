@@ -142,9 +142,13 @@ export function SoldCarsSlider() {
                       {/* Image */}
                       <div className="relative h-44 overflow-hidden bg-zinc-800">
                         {/* Blurred bg fill */}
-                        <div
-                          className="absolute inset-0 scale-110 blur-lg"
-                          style={{ backgroundImage: `url(${imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                        {/* Speed (03/12/2026): an image, not a CSS background, so it loads only near the screen */}
+                        <img
+                          src={imageUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="absolute inset-0 h-full w-full scale-110 object-cover object-center blur-lg"
+                          loading="lazy"
                         />
                         <img
                           src={imageUrl}
