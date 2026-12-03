@@ -3,6 +3,7 @@ import React, { useMemo, useRef, useState } from 'react'
 import { trackEvent } from '@/lib/analytics'
 import { buildBaseWebhookPayload, submitWebhookForm, withInterestedVehicle } from './formSubmission'
 import { WebhookData } from '@/types/webhook'
+import { FINANCE_ESTIMATE, monthlyRepayment } from '@/utilities/financeEstimate'
 
 type EmploymentStatus = NonNullable<WebhookData['employment']>['status']
 
@@ -42,9 +43,9 @@ export default function FinanceModal({
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
 
-  const [deposit, setDeposit] = useState(vehiclePrice ? Math.round(vehiclePrice * 0.1) : 0)
-  const [term, setTerm] = useState(60)
-  const [apr, setApr] = useState(8.9)
+  const [deposit, setDeposit] = useState(vehiclePrice ? Math.round(vehiclePrice * FINANCE_ESTIMATE.depositShare) : 0)
+  const [term, setTerm] = useState<number>(FINANCE_ESTIMATE.months)
+  const [apr, setApr] = useState<number>(FINANCE_ESTIMATE.aprPercent)
 
   const [gender, setGender] = useState('Prefer not to say')
   const [country, setCountry] = useState('United Kingdom')
@@ -82,9 +83,7 @@ export default function FinanceModal({
     if (!vehiclePrice) return 0
     const loanAmount = vehiclePrice - deposit
     if (loanAmount <= 0) return 0
-    const monthlyRate = (apr / 100) / 12
-    if (monthlyRate <= 0) return loanAmount / term
-    return loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, term)) / (Math.pow(1 + monthlyRate, term) - 1)
+    return monthlyRepayment(loanAmount, apr, term) // APR-based, same sums as the rest of the site
   }, [apr, deposit, term, vehiclePrice])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

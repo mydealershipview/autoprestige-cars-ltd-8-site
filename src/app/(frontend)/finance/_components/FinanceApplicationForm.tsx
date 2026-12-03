@@ -3,6 +3,12 @@
 import React, { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { FINANCE_ESTIMATE, financeExample } from '@/utilities/financeEstimate'
+
+// Worked example on the site's finance basis (same sums as every monthly figure on the site).
+const EXAMPLE = financeExample(20995)
+const gbp = (n: number, pence = true) =>
+  new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: pence ? 2 : 0, maximumFractionDigits: pence ? 2 : 0 }).format(n)
 
 const FinanceApplicationForm = () => {
   const searchParams = useSearchParams()
@@ -57,8 +63,8 @@ const FinanceApplicationForm = () => {
                 },
               },
               defaultParameters: {
-                deposit: { defaultValue: 10, defaultType: 'Percentage' },
-                term: { defaultValue: 60 },
+                deposit: { defaultValue: FINANCE_ESTIMATE.depositShare * 100, defaultType: 'Percentage' },
+                term: { defaultValue: FINANCE_ESTIMATE.months },
                 annualMileage: { defaultValue: 10000 },
               },
             })
@@ -160,7 +166,9 @@ const FinanceApplicationForm = () => {
 
       {/* Representative example */}
       <p className="text-[10px] text-zinc-600 leading-relaxed text-center">
-        Finance is subject to status. Representative example: 8.9% APR. Based on a cash price of £20,995, 10% deposit (£2,099.50), 48 monthly repayments of £466.24. Total amount payable £24,479.02. We are a credit broker, not a lender.
+        Finance is subject to status. Representative example: {EXAMPLE.aprPercent}% APR. Based on a cash price of {gbp(EXAMPLE.cashPrice, false)},{' '}
+        {FINANCE_ESTIMATE.depositShare * 100}% deposit ({gbp(EXAMPLE.deposit)}), {EXAMPLE.months} monthly repayments of {gbp(EXAMPLE.monthly)}. Total amount
+        payable {gbp(EXAMPLE.totalPayable)}. We are a credit broker, not a lender.
       </p>
     </div>
   )
