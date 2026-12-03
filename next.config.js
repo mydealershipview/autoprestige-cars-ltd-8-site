@@ -7,7 +7,7 @@ const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   : undefined || process.env.__NEXT_PRIVATE_ORIGIN || 'http://localhost:3000'
 
 /**
- * Content-Security-Policy, REPORT-ONLY (website upgrade spec §7 security headers): the browser only reports in the
+ * Content-Security-Policy (website upgrade spec §7 security headers). Report-only from 03/12/2026; ENFORCED after a full live check found nothing to block (all page types, cookies accepted, forms used). Was: the browser only reports in the
  * console what it would block; nothing is blocked. Sources are what the live site was seen loading (03/12/2026 crawl:
  * home, all cars, a car page, finance, contact) plus the tags that load only after cookie consent (GA4, Google Ads,
  * Clarity, Meta). Before ever switching to the enforcing header, check a few days of console reports.
@@ -120,7 +120,7 @@ const nextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
           },
-          { key: 'Content-Security-Policy-Report-Only', value: csp },
+          { key: 'Content-Security-Policy', value: csp },
         ],
       },
     ]
