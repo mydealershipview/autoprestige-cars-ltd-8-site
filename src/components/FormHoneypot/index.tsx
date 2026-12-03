@@ -75,14 +75,16 @@ export function FormHoneypot() {
   const box = useCallback((el: HTMLSpanElement | null) => {
     if (!el) return
     let started: Promise<void> | null = null
+    let host: HTMLElement | null = null
+    let widgetId: string | null = null
     const start = (): Promise<void> => {
       started ??= loadTurnstile()
         .then(() => {
           if (!el.isConnected || !window.turnstile || el.dataset.hosted) return
           el.dataset.hosted = '1'
           const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(window.location.hostname)
-          const host = widgetHost(el)
-          host.dataset.turnstileId = window.turnstile.render(host, {
+          host = widgetHost(el)
+          widgetId = host.dataset.turnstileId = window.turnstile.render(host, {
             sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
             appearance: 'interaction-only',
             // Fits the form on every screen: full width, or Cloudflare's compact box below 300 px
@@ -102,6 +104,19 @@ export function FormHoneypot() {
       void start()
     }
     events.forEach((name) => area.addEventListener(name, onFirstUse, true))
+    // When the form leaves the page (sent and replaced by the thank-you message, popup closed, another
+    // page opened), remove the widget too. Without this Cloudflare logged "Cannot find Widget ...,
+    // consider using turnstile.remove()" each time (GlitchTip warnings since 02/12/2026); the other four
+    // dealer sites already do this.
+    return () => {
+      events.forEach((name) => area.removeEventListener(name, onFirstUse, true))
+      if (starters.get(area) === start) starters.delete(area)
+      if (widgetId && window.turnstile) { try { window.turnstile.remove(widgetId) } catch { /* already gone */ } }
+      host?.remove()
+      widgetId = null
+      host = null
+      delete el.dataset.hosted
+    }
   }, [])
   return <>
     <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
