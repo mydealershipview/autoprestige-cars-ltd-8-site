@@ -130,7 +130,7 @@ export const generateStructuredData = (dealership: DealershipInfo) => {
             name: 'What types of vehicles does Autoprestige Cars sell?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `${dealership.name} specialises in prestige and performance vehicles from leading manufacturers including BMW, Mercedes-Benz, Audi, Land Rover, and Porsche. Every vehicle is hand-picked and undergoes a rigorous multi-point inspection before sale.`,
+              text: `${dealership.name} specialises in prestige and performance vehicles from leading manufacturers including BMW, Mercedes-Benz, Audi, Land Rover, and Porsche. Our vehicles are all HPI checked prior to sale.`,
             },
           },
           {
@@ -154,7 +154,8 @@ export const generateStructuredData = (dealership: DealershipInfo) => {
             name: 'Do your vehicles come with a warranty?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `Yes, all vehicles from ${dealership.name} come with warranty protection. We partner with leading providers including the RAC to offer extended warranty coverage. Plans range from basic powertrain protection to fully comprehensive packages. Speak to our team about the right cover for your vehicle.`,
+              // Same wording as the warranty page; the template's RAC and powertrain-to-comprehensive plans weren't Autoprestige's
+              text: `Our vehicles carry either the balance of the manufacturer's warranty or a 3 month comprehensive parts and labour warranty from our warranty partners, subject to the age and mileage of the vehicle. Speak to our team about the right cover for your vehicle.`,
             },
           },
           {
