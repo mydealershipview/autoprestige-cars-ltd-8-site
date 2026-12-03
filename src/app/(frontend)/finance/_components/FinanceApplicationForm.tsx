@@ -151,10 +151,11 @@ const FinanceApplicationForm = () => {
         </div>
       </div>
 
-      {/* Codeweavers calculator */}
+      {/* Codeweavers calculator. The space is reserved at the plugin's real height (measured 03/12/2026: ~1053 px on a
+          phone, ~1097 px on desktop); with 520 px it pushed the disclaimer and footer down when it loaded (layout shift). */}
       <div
         id="cw-finance-plugin"
-        className="min-h-130 rounded-xl overflow-hidden bg-white/5"
+        className="min-h-[1050px] md:min-h-[1100px] rounded-xl overflow-hidden bg-white/5"
       />
 
       {/* Representative example */}

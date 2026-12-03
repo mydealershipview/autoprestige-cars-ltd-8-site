@@ -29,7 +29,7 @@ const FinancePage = () => {
             </section>
 
             <Suspense fallback={
-              <div className="min-h-130 rounded-xl bg-white/5 animate-pulse" />
+              <div className="min-h-[1050px] md:min-h-[1100px] rounded-xl bg-white/5 animate-pulse" />
             }>
               <FinanceApplicationForm />
             </Suspense>
