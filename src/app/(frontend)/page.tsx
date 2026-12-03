@@ -286,7 +286,7 @@ const Home = async () => {
             {displayName} specialises in supplying prestige and performance vehicles with standout design and confidence-inspiring performance.
           </p>
           <Link href="/about" className="inline-flex items-center text-sm font-bold tracking-widest hover:text-blue-400 !transition-colors uppercase gap-2">
-            READ MORE <ChevronRight className="h-4 w-4 text-blue-400" />
+            READ MORE<span className="sr-only"> about Autoprestige</span> <ChevronRight className="h-4 w-4 text-blue-400" />
           </Link>
         </AnimatedCard>
       </section>

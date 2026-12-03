@@ -213,7 +213,7 @@ export default function Footer({ contactData, dealershipName, googleRating, make
                 {makeLinks.map(({ path, make }, index) => (
                   <span key={path} className="inline-flex items-center gap-2">
                     {index > 0 && <span className="text-white/20">|</span>}
-                    <Link href={path} className="hover:text-blue-400 !transition-colors">Used {make}</Link>
+                    <Link href={path} className="inline-block py-1 hover:text-blue-400 !transition-colors">Used {make}</Link>
                   </span>
                 ))}
               </div>
