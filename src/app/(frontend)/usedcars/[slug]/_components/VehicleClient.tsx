@@ -32,6 +32,7 @@ import {
   EmailModal,
 } from './modals'
 import PriceDropModal from './modals/PriceDropModal'
+import { estimateMonthly, FINANCE_ESTIMATE } from '@/utilities/financeEstimate'
 
 interface VehicleClientProps {
   vehicle: AutoTraderVehicle
@@ -193,7 +194,7 @@ export default function VehicleClient({
           },
           defaultParameters: {
             deposit: {
-              defaultValue: 10,
+              defaultValue: FINANCE_ESTIMATE.depositShare * 100, // same deposit as the site's monthly figures
               defaultType: "Percentage"
             },
             term: {
@@ -216,11 +217,7 @@ export default function VehicleClient({
 
   const calculateMonthlyPayment = (priceValue: number | null) => {
     if (!priceValue || priceValue <= 0) return 'N/A'
-    const deposit = priceValue * 0.2
-    const loanAmount = priceValue - deposit
-    const monthlyRate = 0.089 / 12
-    const numPayments = 60
-    const monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / (Math.pow(1 + monthlyRate, numPayments) - 1)
+    const monthlyPayment = estimateMonthly(priceValue) // utilities/financeEstimate.ts: same sums everywhere on the site
     return new Intl.NumberFormat('en-GB', {
       style: 'currency',
       currency: 'GBP',

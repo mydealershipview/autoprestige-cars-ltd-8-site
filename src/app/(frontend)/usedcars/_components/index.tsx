@@ -29,6 +29,7 @@ import NotifyMeForm from './NotifyMeForm'
 import { stockAlertsEnabled } from '@/utilities/stockAlerts'
 // Type only: listingsQuery itself runs on the server (page.tsx)
 import type { ListingsPageData } from '@/utilities/listingsQuery'
+import { estimateMonthly } from '@/utilities/financeEstimate'
 
 const SoldVehiclesShowcase = dynamic(() => import('./SoldVehiclesShowcase'), {
   ssr: false,
@@ -302,17 +303,8 @@ export default function UsedCarsComponent({ listingsData: _listingsData, initial
   const calculateMonthlyPayment = (price: number | null): string => {
     if (!price || price <= 0) return 'N/A';
 
-    const deposit = price * 0.2;
-    const principal = price - deposit;
-
-    // 8.9% APR, 60 months
-    const annualRate = 0.089;
-    const monthlyRate = annualRate / 12;
-    const n = 60;
-
-    const monthly =
-      (principal * monthlyRate * Math.pow(1 + monthlyRate, n)) /
-      (Math.pow(1 + monthlyRate, n) - 1);
+    // 8.9% APR, 20% deposit, 60 months (utilities/financeEstimate.ts, same sums everywhere on the site)
+    const monthly = estimateMonthly(price);
 
     return new Intl.NumberFormat('en-GB', {
       style: 'currency',
@@ -447,18 +439,7 @@ export default function UsedCarsComponent({ listingsData: _listingsData, initial
   const estimateMonthlyFromPrice = (price: number): number => {
     if (price <= 0) return 0;
 
-    const deposit = price * 0.2;
-    const principal = price - deposit;
-
-    // 8.9% APR, 60 months
-    const annualRate = 0.089;
-    const monthlyRate = annualRate / 12;
-    const n = 60;
-
-    return (
-      (principal * monthlyRate * Math.pow(1 + monthlyRate, n)) /
-      (Math.pow(1 + monthlyRate, n) - 1)
-    );
+    return estimateMonthly(price);
   };
 
   const estimatePriceFromMonthly = (monthly: number): number => {

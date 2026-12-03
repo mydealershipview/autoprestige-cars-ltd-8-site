@@ -9,6 +9,7 @@ import { formatPrice, generateVehicleSlug } from '@/utilities/formatVehicleData'
 import { useWishlist } from '@/contexts/WishlistContext'
 import { ChevronDown, Search, CreditCard, Camera, Video, SlidersHorizontal, X } from 'lucide-react'
 import ReserveModal from '../[slug]/_components/modals/ReserveModal'
+import { estimateMonthly } from '@/utilities/financeEstimate'
 
 interface UsedCarsComponentProps {
   listingsData?: unknown
@@ -315,17 +316,8 @@ export default function UsedCarsComponent({ listingsData: _listingsData }: UsedC
   const calculateMonthlyPayment = (price: number | null): string => {
     if (!price || price <= 0) return 'N/A';
 
-    const deposit = price * 0.2;
-    const principal = price - deposit;
-
-    // 8.9% APR, 60 months
-    const annualRate = 0.089;
-    const monthlyRate = annualRate / 12;
-    const n = 60;
-
-    const monthly =
-      (principal * monthlyRate * Math.pow(1 + monthlyRate, n)) /
-      (Math.pow(1 + monthlyRate, n) - 1);
+    // 8.9% APR, 20% deposit, 60 months (utilities/financeEstimate.ts, same sums everywhere on the site)
+    const monthly = estimateMonthly(price);
 
     return new Intl.NumberFormat('en-GB', {
       style: 'currency',
