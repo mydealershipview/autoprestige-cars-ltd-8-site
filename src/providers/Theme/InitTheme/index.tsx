@@ -1,12 +1,15 @@
-import Script from 'next/script'
 import React from 'react'
 
 import { defaultTheme, themeLocalStorageKey } from '../ThemeSelector/types'
 
+/**
+ * Speed (04/12/2026): a plain inline script, run as the page head is read. The site CSS keeps <html> at opacity 0
+ * until this sets data-theme; as a next/script "beforeInteractive" it only ran once Next's JavaScript had loaded,
+ * so on phones the whole page stayed blank for 5-10 s (Google measured that as Largest Contentful Paint).
+ */
 export const InitTheme: React.FC = () => {
   return (
-    // eslint-disable-next-line @next/next/no-before-interactive-script-outside-document
-    <Script
+    <script
       dangerouslySetInnerHTML={{
         __html: `
   (function () {
@@ -44,7 +47,6 @@ export const InitTheme: React.FC = () => {
   `,
       }}
       id="theme-script"
-      strategy="beforeInteractive"
     />
   )
 }

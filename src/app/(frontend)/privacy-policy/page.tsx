@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { getDealershipInfo } from '@/lib/services/dealership.service'
 
 export const dynamic = 'force-dynamic'
@@ -101,6 +102,7 @@ export default function PrivacyPage() {
             </ul>
             <p className="mt-2">
               To exercise any of these rights, please contact us via our{' '}
+              <Link href="/contact" className="underline">contact page</Link>.
             </p>
           </section>
 
