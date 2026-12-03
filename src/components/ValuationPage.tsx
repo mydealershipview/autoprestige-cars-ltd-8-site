@@ -1,33 +1,17 @@
-import type { Metadata } from 'next'
-import ValuationForm from './_components/ValuationForm'
+import ValuationForm, { type ValuationMode } from '@/components/ValuationForm'
 import { getDealershipInfo } from '@/lib/services/dealership.service'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const dealership = await getDealershipInfo()
-
-  return {
-    title: `Vehicle Valuation | ${dealership.name}`,
-    description:
-      `Request a vehicle valuation from ${dealership.name}. Submit your vehicle details online and our team will get back to you promptly.`,
-    openGraph: {
-      title: `Vehicle Valuation | ${dealership.name}`,
-      description:
-        'Get a competitive valuation estimate by submitting your current vehicle details online.',
-      type: 'website',
-      locale: 'en_GB',
-    },
-  }
-}
-
+// Each line repeats something the site already says (homepage FAQ); the template's "within one working
+// day" and "benchmark against market demand" lines were not Autoprestige's
 const highlights = [
   {
-    title: 'Fast Response',
-    description: 'Most valuation enquiries are reviewed by our team within one working day.',
+    title: 'Part Exchange or Sell',
+    description:
+      'We can give you a part exchange valuation against any car in our stock, or we can buy your car outright.',
   },
   {
     title: 'Competitive Offers',
-    description:
-      'We benchmark against current market demand to provide fair and transparent pricing.',
+    description: 'We offer competitive part exchange valuations, with no obligation.',
   },
   {
     title: 'Simple Process',
@@ -36,7 +20,12 @@ const highlights = [
   },
 ]
 
-export default async function ValuationPage() {
+/**
+ * The Part exchange and Sell your car pages (website spec: separate pages). Same layout and form; the
+ * heading, intro and the lead note change with the mode.
+ */
+export default async function ValuationPage({ mode }: { mode: ValuationMode }) {
+  const selling = mode === 'sell'
   const dealership = await getDealershipInfo()
 
   return (
@@ -56,11 +45,12 @@ export default async function ValuationPage() {
             Vehicle Valuation
           </p>
           <h1 className="text-4xl md:text-6xl font-black tracking-[0.16em] uppercase text-white mb-5">
-            Sell Your Car
+            {selling ? 'Sell Your Car' : 'Part Exchange'}
           </h1>
           <p className="text-white/70 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
-            Share your vehicle details and our team at {dealership.name} will contact you with a
-            competitive valuation.
+            {selling
+              ? `Share your vehicle details and our team at ${dealership.name} will contact you with a competitive valuation.`
+              : `Share your current car's details and our team at ${dealership.name} will contact you with a part exchange valuation to put towards your next car.`}
           </p>
 
           <div className="flex items-center justify-center gap-0 mx-auto w-36 mt-8">
@@ -119,7 +109,7 @@ export default async function ValuationPage() {
           <div className="border border-white/10 p-7 md:p-10 bg-black/60">
             <h2 className="text-2xl font-black tracking-widest uppercase mb-1">Request Your Valuation</h2>
             <div className="h-[2px] w-full bg-white/10 mb-8" />
-            <ValuationForm />
+            <ValuationForm mode={mode} />
           </div>
         </div>
       </section>

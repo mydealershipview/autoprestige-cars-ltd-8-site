@@ -11,10 +11,10 @@ const navItems = [
   { label: "SOLD CARS", href: "/usedcars/searchgroup/sold" },
   { label: "SERVICES", href: "/services" },
   { label: "REG PLATES", href: "/offers/reg-plates" },
-  { label: "VALUATION", href: "/valuation" },
+  { label: "VALUATION", href: "/sell-your-car" },
   { label: "FINANCE", href: "/finance" },
-  { label: "PROFILE", href: "/contents/profile" },
-  // { label: "WARRANTY", href: "/warranty" },
+  { label: "PROFILE", href: "/about" },
+  { label: "WARRANTY", href: "/warranty" },
   { label: "REVIEWS", href: "/testimonials" },
   { label: "CONTACT US", href: "/contact" },
 ]
@@ -87,9 +87,9 @@ export default function HomeHeader({
 
   const requiredSidebarItems = [
     { label: 'REG PLATES', href: '/offers/reg-plates', insertIndex: 3 },
-    { label: 'VALUATION', href: '/valuation', insertIndex: 4 },
+    { label: 'VALUATION', href: '/sell-your-car', insertIndex: 4 },
     { label: 'FINANCE', href: '/finance', insertIndex: 5 },
-    { label: 'PROFILE', href: '/contents/profile', insertIndex: 6 },
+    { label: 'PROFILE', href: '/about', insertIndex: 6 },
   ]
 
   const sidebarNavItems = requiredSidebarItems.reduce((items, requiredItem) => {

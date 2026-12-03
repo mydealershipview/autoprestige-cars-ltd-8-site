@@ -254,7 +254,7 @@ const Home = async () => {
           <p className="text-base text-gray-300 font-medium mb-6">
             Sell your sport or prestige car directly to {displayName}, or part exchange it against any car in our stock
           </p>
-          <Link href="/valuation" className="inline-flex items-center text-sm font-bold tracking-widest hover:text-blue-400 !transition-colors uppercase gap-2">
+          <Link href="/sell-your-car" className="inline-flex items-center text-sm font-bold tracking-widest hover:text-blue-400 !transition-colors uppercase gap-2">
             GET A VALUATION <ChevronRight className="h-4 w-4 text-blue-400" />
           </Link>
         </AnimatedCard>
@@ -285,7 +285,7 @@ const Home = async () => {
           <p className="text-base text-gray-300 font-medium mb-6 leading-relaxed">
             {displayName} specialises in supplying prestige and performance vehicles with standout design and confidence-inspiring performance.
           </p>
-          <Link href="/contents/profile" className="inline-flex items-center text-sm font-bold tracking-widest hover:text-blue-400 !transition-colors uppercase gap-2">
+          <Link href="/about" className="inline-flex items-center text-sm font-bold tracking-widest hover:text-blue-400 !transition-colors uppercase gap-2">
             READ MORE <ChevronRight className="h-4 w-4 text-blue-400" />
           </Link>
         </AnimatedCard>
@@ -315,7 +315,7 @@ const Home = async () => {
 
             <h3 className="text-lg font-bold text-white tracking-widest uppercase mt-8">Can I part exchange my current car?</h3>
             <p>
-              Yes. We offer competitive part exchange valuations against any car in our stock, or we can buy your car outright. Tell us about your car on our <Link href="/valuation" className="text-white font-semibold underline">valuation page</Link> or visit the showroom in {showroomTown(dealership)} for a no-obligation valuation.
+              Yes. We offer competitive part exchange valuations against any car in our stock, or we can buy your car outright. Tell us about your car on our <Link href="/part-exchange" className="text-white font-semibold underline">part exchange</Link> or <Link href="/sell-your-car" className="text-white font-semibold underline">sell your car</Link> page or visit the showroom in {showroomTown(dealership)} for a no-obligation valuation.
             </p>
 
             <h3 className="text-lg font-bold text-white tracking-widest uppercase mt-8">Where are you based?</h3>

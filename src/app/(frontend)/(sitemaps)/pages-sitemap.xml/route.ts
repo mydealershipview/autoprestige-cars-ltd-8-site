@@ -33,12 +33,6 @@ const getPagesSitemap = unstable_cache(
         changefreq: 'weekly' as const,
         priority: 0.8,
       },
-      {
-        loc: `${SITE_URL}/search`,
-        lastmod: dateFallback,
-        changefreq: 'weekly' as const,
-        priority: 0.7,
-      },
       // Service pages
       {
         loc: `${SITE_URL}/finance`,
@@ -53,13 +47,7 @@ const getPagesSitemap = unstable_cache(
         priority: 0.7,
       },
       {
-        loc: `${SITE_URL}/promotions`,
-        lastmod: dateFallback,
-        changefreq: 'weekly' as const,
-        priority: 0.7,
-      },
-      {
-        loc: `${SITE_URL}/valuation`,
+        loc: `${SITE_URL}/part-exchange`,
         lastmod: dateFallback,
         changefreq: 'weekly' as const,
         priority: 0.8,
@@ -70,11 +58,30 @@ const getPagesSitemap = unstable_cache(
         changefreq: 'weekly' as const,
         priority: 0.8,
       },
+      // About and help pages (website spec)
       {
-        loc: `${SITE_URL}/contents/profile`,
+        loc: `${SITE_URL}/sell-your-car`,
+        lastmod: dateFallback,
+        changefreq: 'weekly' as const,
+        priority: 0.8,
+      },
+      {
+        loc: `${SITE_URL}/about`,
         lastmod: dateFallback,
         changefreq: 'monthly' as const,
         priority: 0.6,
+      },
+      {
+        loc: `${SITE_URL}/faq`,
+        lastmod: dateFallback,
+        changefreq: 'monthly' as const,
+        priority: 0.6,
+      },
+      {
+        loc: `${SITE_URL}/complaints`,
+        lastmod: dateFallback,
+        changefreq: 'monthly' as const,
+        priority: 0.3,
       },
       // Customer experience pages
       {
@@ -82,25 +89,6 @@ const getPagesSitemap = unstable_cache(
         lastmod: dateFallback,
         changefreq: 'monthly' as const,
         priority: 0.7,
-      },
-      {
-        loc: `${SITE_URL}/vacancies`,
-        lastmod: dateFallback,
-        changefreq: 'monthly' as const,
-        priority: 0.6,
-      },
-      // User features
-      {
-        loc: `${SITE_URL}/wishlist`,
-        lastmod: dateFallback,
-        changefreq: 'weekly' as const,
-        priority: 0.5,
-      },
-      {
-        loc: `${SITE_URL}/reservation/success`,
-        lastmod: dateFallback,
-        changefreq: 'monthly' as const,
-        priority: 0.3,
       },
       // Legal pages
       {
@@ -144,7 +132,7 @@ const getPagesSitemap = unstable_cache(
       })),
     ]
   },
-  ['pages-sitemap-landing-v2'],
+  ['pages-sitemap-landing-v3'],
   {
     tags: ['pages-sitemap'],
     revalidate: 86400, // Revalidate daily since these are static pages

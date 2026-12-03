@@ -18,6 +18,14 @@ interface FooterProps {
   makeLinks?: { path: string; make: string }[]
 }
 
+const INFO_LINKS = [
+  { href: '/about', label: 'About Us' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/warranty', label: 'Warranty' },
+  { href: '/part-exchange', label: 'Part Exchange' },
+  { href: '/sell-your-car', label: 'Sell Your Car' },
+]
+
 export default function Footer({ contactData, dealershipName, googleRating, makeLinks = [] }: FooterProps) {
   const primaryPhone = contactData?.phoneNumbers?.find(p => p.isPrimary) ?? contactData?.phoneNumbers?.[0]
   const primaryEmail = contactData?.emailAddresses?.find(e => e.isPrimary) ?? contactData?.emailAddresses?.[0]
@@ -212,6 +220,18 @@ export default function Footer({ contactData, dealershipName, googleRating, make
             </div>
           )}
 
+          {/* About and help pages (website spec: linked from every page) */}
+        <div className="mb-6 text-center">
+          <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-[10px] md:text-xs text-gray-400">
+            {INFO_LINKS.map(({ href, label }, index) => (
+              <span key={href} className="inline-flex items-center gap-2">
+                {index > 0 && <span className="text-white/20">|</span>}
+                <Link href={href} className="inline-block py-1 hover:text-blue-400 !transition-colors uppercase tracking-wider">{label}</Link>
+              </span>
+            ))}
+          </div>
+        </div>
+
           {/* Areas we cover: links to the area pages (website spec section 6) */}
         <div className="mb-6 text-center">
           <p className="text-[10px] md:text-xs text-gray-300 tracking-widest uppercase mb-2">Areas we cover</p>
@@ -258,6 +278,8 @@ export default function Footer({ contactData, dealershipName, googleRating, make
           <Link href="/privacy-policy" className="hover:text-blue-400 !transition-colors uppercase border-b border-blue-700 pb-0.5">Privacy Policy</Link>
           <span className="hidden md:inline">|</span>
           <Link href="/cookie-policy" className="hover:text-blue-400 !transition-colors uppercase border-b border-blue-700 pb-0.5">Cookie Policy</Link>
+          <span className="hidden md:inline">|</span>
+          <Link href="/complaints" className="hover:text-blue-400 !transition-colors uppercase border-b border-blue-700 pb-0.5">Complaints</Link>
           <span className="hidden md:inline">|</span>
           <button type="button" onClick={() => window.dispatchEvent(new Event('mydv:cookie-settings'))} className="hover:text-blue-400 !transition-colors uppercase border-b border-blue-700 pb-0.5">Cookie Settings</button>
           <span className="hidden md:inline">|</span>

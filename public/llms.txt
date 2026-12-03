@@ -5,13 +5,15 @@
 - [Home](https://autoprestigecars.co.uk/): Our story and services — prestige and performance vehicles
 - [Showroom](https://autoprestigecars.co.uk/usedcars): Browse our prestige vehicle inventory
 - [Finance](https://autoprestigecars.co.uk/finance): Car finance options and online application
-- [Valuation](https://autoprestigecars.co.uk/valuation): Get a part-exchange valuation
+- [Part Exchange](https://autoprestigecars.co.uk/part-exchange): Get a part-exchange valuation
+- [About](https://autoprestigecars.co.uk/about): Who we are and how to arrange a viewing
+- [FAQ](https://autoprestigecars.co.uk/faq): Common questions about buying from us
 - [Contact](https://autoprestigecars.co.uk/contact): Visit or contact us in Bradford
 
 ## Services
 - [Services](https://autoprestigecars.co.uk/services): All services overview
-- [Warranty](https://autoprestigecars.co.uk/services): Extended warranty information
-- [Sell Your Car](https://autoprestigecars.co.uk/valuation): Part exchange and outright purchase
+- [Warranty](https://autoprestigecars.co.uk/warranty): Warranty cover with our cars
+- [Sell Your Car](https://autoprestigecars.co.uk/sell-your-car): We can buy your car outright
 
 ## Legal
 - [Terms & Conditions](https://autoprestigecars.co.uk/terms)
