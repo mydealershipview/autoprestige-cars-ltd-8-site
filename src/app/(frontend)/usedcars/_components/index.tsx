@@ -1093,12 +1093,20 @@ export default function UsedCarsComponent({ listingsData: _listingsData, initial
                         {/* Image */}
                         <div className="relative h-64 md:h-54 overflow-hidden">
                           <Link href={`/usedcars/${slug}`}>
-                          <div
-                            className="absolute inset-0 bg-center bg-cover blur-xl scale-110"
-                            style={{ backgroundImage: `url(${imageUrl})` }}
+                          {/* Speed (03/12/2026): the blurred fill was a CSS background, so all 20 cards' 800 px photos
+                              loaded at once (1.4 MB). It is now a lazy 300 px image (blurred anyway); the photo offers
+                              480 / 800 px and the browser picks what the screen needs. */}
+                          <img
+                            src={imageUrl.replace('/w800/', '/w300/')}
+                            alt=""
+                            aria-hidden="true"
+                            className="absolute inset-0 h-full w-full object-cover object-center blur-xl scale-110"
+                            loading="lazy"
                           />
                           <img
                             src={imageUrl}
+                            srcSet={imageUrl.includes('/w800/') ? `${imageUrl.replace('/w800/', '/w480/')} 480w, ${imageUrl} 800w` : undefined}
+                            sizes="(max-width: 767px) 92vw, 450px"
                             alt={`${vehicleMake} ${vehicleModel}`}
                             className="h-full w-full z-10 relative object-contain object-center group-hover:scale-[1.02] !transition-transform !duration-500"
                             width="800"
