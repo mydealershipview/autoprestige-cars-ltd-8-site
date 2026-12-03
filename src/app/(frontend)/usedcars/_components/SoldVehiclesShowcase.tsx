@@ -94,9 +94,15 @@ export default function SoldVehiclesShowcase({ vehicles }: SoldVehiclesShowcaseP
                 className="group block overflow-hidden rounded border border-white/10 bg-[#181818] !transition-colors hover:border-blue-400/50"
               >
                 <div className="relative h-44 overflow-hidden bg-[#111]">
-                  <div
-                    className="absolute inset-0 scale-110 bg-cover bg-center opacity-70 blur-lg"
-                    style={{ backgroundImage: `url(${imageUrl})` }}
+                  {/* Speed (03/12/2026): the blurred fill was a CSS background, which made every card's photo
+                      load at once (32 photos, ~200 KB each); as an image it loads only near the screen. The first
+                      two cards are the page's largest paint on phones, so they load at once. */}
+                  <img
+                    src={imageUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full scale-110 object-cover object-center opacity-70 blur-lg"
+                    loading={index < 2 ? 'eager' : 'lazy'}
                   />
                   <img
                     src={imageUrl}
@@ -104,7 +110,8 @@ export default function SoldVehiclesShowcase({ vehicles }: SoldVehiclesShowcaseP
                     className="relative z-10 h-full w-full object-contain object-center !transition-transform !duration-500 group-hover:scale-[1.03]"
                     width="800"
                     height="600"
-                    loading="lazy"
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    fetchPriority={index < 2 ? 'high' : 'auto'}
                   />
                 </div>
                 <div className="px-3 py-3">

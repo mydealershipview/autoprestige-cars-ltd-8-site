@@ -1,5 +1,5 @@
 'use client'
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback } from 'react'
 import { TURNSTILE_SITE_KEY, TURNSTILE_TEST_SITE_KEY } from '@/utilities/turnstile'
 
 type TurnstileApi = {
@@ -63,27 +63,46 @@ function widgetHost(anchor: HTMLElement): HTMLElement {
  * only when Cloudflare needs a click ("interaction-only") just above the Send button, and puts
  * its token in a hidden `cf-turnstile-response` field of the form.
  */
+/**
+ * Speed (03/12/2026): Cloudflare's script (up to ~1.5 MB with its check) used to load and run as soon
+ * as a form was on the page. It now starts on the visitor's first click, tap or key in the form, and at
+ * the latest when Send is pressed (turnstileTokenFrom starts it and waits), so a submission still
+ * carries its token.
+ */
+const starters = new WeakMap<Element, () => Promise<void>>()
+
 export function FormHoneypot() {
   const box = useCallback((el: HTMLSpanElement | null) => {
     if (!el) return
-    const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(window.location.hostname)
-    loadTurnstile()
-      .then(() => {
-        if (!el.isConnected || !window.turnstile || el.dataset.hosted) return
-        el.dataset.hosted = '1'
-        const host = widgetHost(el)
-        host.dataset.turnstileId = window.turnstile.render(host, {
-          sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
-          appearance: 'interaction-only',
-          // Fits the form on every screen: full width, or Cloudflare's compact box below 300 px
-          size: hostWidth(host) < 300 ? 'compact' : 'flexible',
-          'refresh-expired': 'auto',
+    let started: Promise<void> | null = null
+    const start = (): Promise<void> => {
+      started ??= loadTurnstile()
+        .then(() => {
+          if (!el.isConnected || !window.turnstile || el.dataset.hosted) return
+          el.dataset.hosted = '1'
+          const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(window.location.hostname)
+          const host = widgetHost(el)
+          host.dataset.turnstileId = window.turnstile.render(host, {
+            sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
+            appearance: 'interaction-only',
+            // Fits the form on every screen: full width, or Cloudflare's compact box below 300 px
+            size: hostWidth(host) < 300 ? 'compact' : 'flexible',
+            'refresh-expired': 'auto',
+          })
         })
-      })
-      .catch(() => { /* the server still accepts the lead when the check is unavailable */ })
+        .catch(() => { started = null /* the server still accepts the lead when the check is unavailable */ })
+      return started
+    }
+    const area = el.closest('form') ?? el.parentElement
+    if (!area) return
+    starters.set(area, start)
+    const events = ['focusin', 'pointerdown', 'keydown'] as const
+    const onFirstUse = () => {
+      events.forEach((name) => area.removeEventListener(name, onFirstUse, true))
+      void start()
+    }
+    events.forEach((name) => area.addEventListener(name, onFirstUse, true))
   }, [])
-  // Load Cloudflare's script with the page, so a popup form is ready as soon as it opens
-  useEffect(() => { loadTurnstile().catch(() => {}) }, [])
   return <>
     <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
       <label>Leave this field empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
@@ -102,6 +121,9 @@ export function honeypotValue(form: EventTarget & Element) {
  */
 export async function turnstileTokenFrom(form: EventTarget & Element): Promise<string> {
   const root = form as HTMLFormElement
+  // Straight to Send: start the check now and wait up to 8 s for the widget
+  const start = starters.get(root)
+  if (start) await Promise.race([start(), new Promise(r => setTimeout(r, 8_000))])
   const read = () => (root.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value || ''
   const widget = root.querySelector('[data-turnstile-widget]') as HTMLElement | null
   for (let i = 0; i < 25 && !read() && widget?.dataset.turnstileId; i++) await new Promise(r => setTimeout(r, 200))
