@@ -10,15 +10,8 @@ import { AREA_PAGES, getAreaPage } from '@/utilities/areaPages'
 // Area pages show the latest stock: refresh at most every 60 seconds (website spec)
 export const revalidate = 60
 
-const staticSlugPages: Record<string, { title: string; paragraphs: string[] }> = {
-  about: {
-    title: 'About Us',
-    paragraphs: [
-      'We focus on quality used vehicles, clear communication, and customer-first service at every step.',
-      'From first enquiry to handover, our team is here to help you choose the right vehicle with confidence.',
-    ],
-  },
-}
+// The /about placeholder that lived here is gone: /about is its own page now (website spec)
+const staticSlugPages: Record<string, { title: string; paragraphs: string[] }> = {}
 
 export async function generateStaticParams() {
   // Area pages ("/used-cars-leeds" etc.) live in code alongside the static pages

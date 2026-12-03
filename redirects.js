@@ -18,7 +18,17 @@ const redirects = async () => {
     { source: '/car.png', destination: '/prestige-car-finance-ferrari.png', permanent: true },
   ]
 
-  const redirects = [internetExplorerRedirect, ...renamedImages]
+  // Website spec pages (04/12/2026): /valuation split into /part-exchange and /sell-your-car, the profile
+  // page is now /about, and template pages that weren't Autoprestige's are gone. Old addresses keep working.
+  const pageMoves = [
+    { source: '/valuation', destination: '/sell-your-car', permanent: true },
+    { source: '/contents/profile', destination: '/about', permanent: true },
+    { source: '/accessories', destination: '/usedcars', permanent: true },
+    { source: '/promotions', destination: '/usedcars', permanent: true },
+    { source: '/vacancies', destination: '/contact', permanent: true },
+  ]
+
+  const redirects = [internetExplorerRedirect, ...renamedImages, ...pageMoves]
 
   return redirects
 }

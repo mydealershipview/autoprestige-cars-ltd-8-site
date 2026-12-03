@@ -48,7 +48,7 @@ const inputClass =
 
 const labelClass = 'block text-xs font-semibold tracking-widest text-white/70 uppercase mb-2'
 
-function buildValuationPayload(formData: ValuationFormState): WebhookData {
+function buildValuationPayload(formData: ValuationFormState, mode: ValuationMode): WebhookData {
   const interestedVehicleProvided = Boolean(formData.interestedMake || formData.interestedModel)
 
   return {
@@ -104,7 +104,9 @@ function buildValuationPayload(formData: ValuationFormState): WebhookData {
     finance: null,
     bank: null,
     notes: [
-      'Vehicle valuation submitted from valuation page.',
+      mode === 'sell'
+        ? 'Sell your car page: the customer wants to sell their car (no purchase).'
+        : 'Vehicle valuation submitted from the part exchange page.',
       formData.message ? `Customer Message: ${formData.message}` : '',
     ]
       .filter(Boolean)
@@ -112,7 +114,10 @@ function buildValuationPayload(formData: ValuationFormState): WebhookData {
   }
 }
 
-export default function ValuationForm() {
+/** 'sell': the Sell your car page (no next car to ask about). Same DMS lead type either way. */
+export type ValuationMode = 'part-exchange' | 'sell'
+
+export default function ValuationForm({ mode = 'part-exchange' }: { mode?: ValuationMode }) {
   const [formData, setFormData] = useState<ValuationFormState>(initialState)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -138,7 +143,7 @@ export default function ValuationForm() {
     setError(null)
 
     try {
-      const payload = buildValuationPayload(formData)
+      const payload = buildValuationPayload(formData, mode)
 
       const response = await fetch('/api/submit-form', {
         method: 'POST',
@@ -354,32 +359,36 @@ export default function ValuationForm() {
 
       <div>
         <h3 className="text-sm font-black tracking-widest uppercase text-white mb-1">
-          Next Vehicle (Optional)
+          {mode === 'sell' ? 'Anything Else (Optional)' : 'Next Vehicle (Optional)'}
         </h3>
         <div className="h-[2px] w-full bg-blue-500 mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="interestedMake" className={labelClass}>Interested Make</label>
-            <input
-              id="interestedMake"
-              name="interestedMake"
-              type="text"
-              value={formData.interestedMake}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="interestedModel" className={labelClass}>Interested Model</label>
-            <input
-              id="interestedModel"
-              name="interestedModel"
-              type="text"
-              value={formData.interestedModel}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
+          {mode !== 'sell' && (
+            <>
+              <div>
+                <label htmlFor="interestedMake" className={labelClass}>Interested Make</label>
+                <input
+                  id="interestedMake"
+                  name="interestedMake"
+                  type="text"
+                  value={formData.interestedMake}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="interestedModel" className={labelClass}>Interested Model</label>
+                <input
+                  id="interestedModel"
+                  name="interestedModel"
+                  type="text"
+                  value={formData.interestedModel}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+            </>
+          )}
           <div className="md:col-span-2">
             <label htmlFor="message" className={labelClass}>Additional Notes (Optional)</label>
             <textarea

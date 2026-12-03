@@ -6,14 +6,16 @@ import { OPENING_HOURS_LINES } from '@/data/openingHours'
 export const dynamic = 'force-dynamic'
 export const revalidate = 600
 
+// About page (website spec: required page). The fuller profile page, moved from /contents/profile
+// (which now redirects here); the short /about placeholder in [slug] is gone.
 export const metadata: Metadata = {
-  title: 'Profile | Autoprestige',
+  title: 'About Us | Autoprestige',
   description:
-    'See Autoprestige profile - used prestige car dealer with dealership background, appointment details, and opening times.',
+    'About Autoprestige: a family run independent sports and prestige car specialist in Bradford with over 15 years experience. Appointment details and opening times.',
   openGraph: {
-    title: 'Profile | Autoprestige',
+    title: 'About Us | Autoprestige',
     description:
-      'Purveyors of Fine Automobiles. Family run independent sports and prestige car specialist with over years experience.',
+      'Purveyors of Fine Automobiles. Family run independent sports and prestige car specialist with over 15 years experience.',
     type: 'website',
     locale: 'en_GB',
   },
@@ -21,12 +23,12 @@ export const metadata: Metadata = {
 
 const openingTimes = ['Viewing by prior arrangement only', ...OPENING_HOURS_LINES]
 
-export default function ProfilePage() {
+export default function AboutPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="container mx-auto max-w-6xl px-6 pt-32 pb-16">
         <h1 className="text-2xl md:text-3xl font-black tracking-widest uppercase mb-2">
-          SEE AUTOPRESTIGE PROFILE - USED PRESTIGE CAR DEALER
+          ABOUT AUTOPRESTIGE - USED PRESTIGE CAR DEALER
         </h1>
         <div className="w-16 h-1 bg-blue-500 mb-10" />
 
