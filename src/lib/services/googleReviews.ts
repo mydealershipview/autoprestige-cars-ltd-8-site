@@ -2,7 +2,7 @@
  * Live Google reviews (website upgrade spec §7: "Pull Google reviews (Places API)... show the rating and
  * count site-wide, recent reviews on the homepage, and a full Reviews page").
  *
- * Read from the DMS (GET /api/website/google-reviews, since 04/12/2026). The DMS asks Google's Places API
+ * Read from the DMS (GET /api/website/google-reviews?dealerId=…, since 04/12/2026). The DMS asks Google's Places API
  * twice a day for every dealer and saves the answer, after checking the place found is this dealer (name and
  * postcode). This site never calls Google itself, so a deploy can no longer use up the Google project's
  * 30-a-day limit (which, shared by every dealer site, hid the reviews after busy deploy days).
@@ -54,18 +54,21 @@ let cache: { fetchedAt: number; data: GoogleReviewsData | null } | undefined
 let pending: Promise<GoogleReviewsData | null> | undefined
 let lastFailureAt: number | undefined
 let failing = false
-let missingConfigLogged = false
 
-/** The DMS stock feed (DMS_URL) and the reviews live on the same DMS; the dealer is DEALER_EMAIL, as for stock. */
-function reviewsUrl(): string | null {
-  const feed = process.env.DMS_URL
-  const email = process.env.DEALER_EMAIL
-  if (!feed || !email) return null
-  return `${new URL(feed).origin}/api/website/google-reviews?dealerEmail=${encodeURIComponent(email)}`
+/** This dealer's id in the DMS (dealers.id): DEALER_ID (the same id the site's leads use), else this
+ * dealer's id as checked in the DMS on 04/12/2026. Not secret. */
+const DMS_DEALER_ID = process.env.DEALER_ID || 'a7b837a8-ac81-4bd7-a4dd-5907a4c23bf7'
+
+/** Same DMS as the stock feed (DMS_URL's origin when the site has it). */
+function reviewsUrl(): string {
+  const origin = process.env.DMS_URL ? new URL(process.env.DMS_URL).origin : 'https://mydealershipview.com'
+  return `${origin}/api/website/google-reviews?dealerId=${DMS_DEALER_ID}`
 }
 
 async function readFromDms(url: string): Promise<GoogleReviewsData | null> {
-  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
+  // No cache option: 'no-store' marks the page dynamic, and Next then fails the pages it built static
+  // ("Page changed from static to dynamic at runtime"). The 1-hour memory cache below is the cache.
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) })
   if (!response.ok) throw new Error(`DMS Google reviews failed: ${response.status}`)
   const body = (await response.json()) as DmsAnswer
   const data = body.data
@@ -98,13 +101,6 @@ export async function getGoogleReviews(): Promise<GoogleReviewsData | null> {
   // their first refresh once live (homepage and area pages within a minute, the reviews page within the hour).
   if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return null
   const url = reviewsUrl()
-  if (!url) {
-    if (!missingConfigLogged) {
-      missingConfigLogged = true
-      console.warn('[google-reviews] DMS_URL or DEALER_EMAIL is not set: the Google reviews section is hidden.')
-    }
-    return null
-  }
   const age = cache ? Date.now() - cache.fetchedAt : Infinity
   if (cache && age < (cache.data ? FRESH_MS : EMPTY_FRESH_MS)) return cache.data
   const lastGood = cache?.data && age < MAX_STALE_MS ? cache.data : null
