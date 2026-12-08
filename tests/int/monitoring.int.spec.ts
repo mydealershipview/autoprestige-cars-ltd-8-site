@@ -89,12 +89,47 @@ describe('GlitchTip events', () => {
     expect(person.level).toBeUndefined()
     expect(person.exception?.values?.[0].value).toBe('[Auto Prestige] x is undefined')
   })
-  it('mark errors from an in-app browser script (Instagram) as info, labelled', () => {
-    const insta = event({ exception: { values: [{ type: 'SyntaxError', value: "'.border-white/25' is not a valid selector.", stacktrace: { frames: [{ filename: '[native code]', function: 'querySelector' }, { filename: 'app:///', function: 'checkButtonSignals' }] } }] } })
-    expect(insta.level).toBe('info')
-    expect(insta.exception?.values?.[0].value).toBe("[Auto Prestige] (in-app browser script, not our code) '.border-white/25' is not a valid selector.")
-    const ours = event({ exception: { values: [{ type: 'TypeError', value: 'x is undefined', stacktrace: { frames: [{ filename: 'https://autoprestigecars.co.uk/_next/static/chunks/app.js' }] } }] } })
+  it('08/12/2026: an error in our own files is not labelled "not our code" any more', () => {
+    const ours = event({ exception: { values: [{ type: 'Error', value: 'Minified React error #418', stacktrace: { frames: [{ filename: 'app:///_next/static/chunks/4bd1b696.js' }] } }] } })
     expect(ours.level).toBeUndefined()
+    expect(ours.exception?.values?.[0].value).toBe('[Auto Prestige] Minified React error #418')
+    expect(ours.tags?.in_app_browser_script).toBeUndefined()
+    // An in-app browser's own script with none of our files is still not sent (24/11 rule)
+    expect(raw({ exception: { values: [{ type: 'SyntaxError', value: 'bad selector', stacktrace: { frames: [{ filename: 'app:///', function: 'checkButtonSignals' }] } }] } }, true)).toBeNull()
+  })
+  it('08/12/2026: browser dropped connections are not sent; the same text on the server, or another error, still is', () => {
+    const ourFrames = { frames: [{ filename: 'app:///_next/static/chunks/560-88567fac20ff0d72.js' }] }
+    for (const value of ['Failed to fetch (empire-autos.co.uk)', 'Failed to fetch', 'Load failed (m.atcdn.co.uk)', 'Load failed', 'NetworkError when attempting to fetch resource.', 'network error']) {
+      expect(raw({ exception: { values: [{ type: 'TypeError', value, stacktrace: ourFrames }] } }, true)).toBeNull()
+    }
+    expect(raw({ level: 'warning', message: 'TypeError: Failed to fetch' }, true)).toBeNull()
+    expect(raw({ exception: { values: [{ type: 'TypeError', value: 'Failed to fetch' }] } })).not.toBeNull()
+    expect(raw({ exception: { values: [{ type: 'TypeError', value: "Cannot read properties of undefined (reading 'price')", stacktrace: ourFrames }] } }, true)).not.toBeNull()
+    expect(raw({ exception: { values: [{ type: 'Error', value: 'Upload failed: file too large', stacktrace: ourFrames }] } }, true)).not.toBeNull()
+  })
+  it('08/12/2026: Google Maps and Turnstile console notices, and the browser\'s own bugs, are not sent', () => {
+    for (const message of [
+      'As of March 1st, 2025, google.maps.places.AutocompleteService is not available to new customers.',
+      'Google Maps JavaScript API has been loaded directly without loading=async.',
+      'Failed to load Google Maps script, retrying in 8 ms.',
+      '[Cloudflare Turnstile] Turnstile already has been loaded. Was Turnstile imported multiple times?',
+      '[Cloudflare Turnstile] Error: 600010.',
+    ]) expect(raw({ level: 'warning', message }, true)).toBeNull()
+    for (const value of ["Can't find variable: EmptyRanges", 'Invalid call to runtime.sendMessage(). Tab not found.', 'The operation is insecure.', 'Event `Event` (type=error) captured as promise rejection']) {
+      expect(raw({ exception: { values: [{ type: 'Error', value }] } }, true)).toBeNull()
+    }
+  })
+  it('08/12/2026: automated browsers are not sent; a person on the same page still is', () => {
+    const err = (ua: string) => ({ request: { url: 'https://empire-autos.co.uk/contact-us', headers: { 'User-Agent': ua } }, exception: { values: [{ type: 'TypeError', value: 'window.gtag is not a function' }] } })
+    expect(raw(err('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36'), true)).toBeNull()
+    expect(raw(err('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36'), true)).not.toBeNull()
+  })
+  it('08/12/2026: bots\' broken page requests and scrapers\' failed image requests are not sent; a person\'s failed image still is', () => {
+    expect(raw({ exception: { values: [{ type: 'Error', value: 'The router state header was sent but could not be parsed.' }] } })).toBeNull()
+    const image = (ua: string) => ({ level: 'error' as const, message: '⨯ internal image response failed for /aa-aproved.png 308', request: { url: 'https://empire-autos.co.uk/_next/image?url=%2Faa-aproved.png', headers: { 'user-agent': ua } } })
+    expect(raw(image('Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0 (compatible; img2dataset; +https://github.com/rom1504/img2dataset)'))).toBeNull()
+    expect(raw(image('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'))).toBeNull()
+    expect(raw(image('Mozilla/5.0 (iPhone) Safari/605.1.15'))).not.toBeNull()
   })
   it('24/11/2026: browser errors from a named search crawler are not sent; the same error from a person, or on the server, still is', () => {
     const googlebot = 'Mozilla/5.0 (Linux; Android 6.0.1) Chrome/141 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
@@ -122,5 +157,16 @@ describe('GlitchTip events', () => {
   it('24/11/2026: the old-email-method notice and real errors are still sent', () => {
     expect(raw({ level: 'warning', logentry: { message: '[dealer-site] DMS_WEBSITE_KEY is not set' } })).not.toBeNull()
     expect(raw({ level: 'warning', message: '[dealer-site] dms_stock_unavailable' })).not.toBeNull()
+  })
+  it('08/12/2026: browser errors from any self-declared crawler are not sent; a phone named Cubot still is', () => {
+    const err = (ua: string) => ({ request: { url: 'https://example.co.uk/', headers: { 'User-Agent': ua } }, exception: { values: [{ type: 'Error', value: 'HTTP error! status: 504' }] } })
+    for (const ua of [
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))',
+      'meta-externalads/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)',
+      'Mozilla/5.0 (compatible; research-crawler/0.1)',
+      'Mozilla/5.0 (compatible; YisouSpider/5.0)',
+    ]) expect(raw(err(ua), true)).toBeNull()
+    expect(raw(err('Mozilla/5.0 (Linux; Android 13; CUBOT KINGKONG 9) Chrome/131 Mobile Safari/537.36'), true)).not.toBeNull()
+    expect(raw(err('Mozilla/5.0 (iPhone) Safari/605.1.15'), true)).not.toBeNull()
   })
 })
