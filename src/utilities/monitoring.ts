@@ -9,6 +9,11 @@ import type { ErrorEvent } from '@sentry/nextjs'
  * 24/11/2026 (Habib: stop the reports that don't matter coming through): reports already named
  * "not a problem" here since 30/10 are no longer sent at all (see notSentReason). Every other
  * report, and every server error even when a crawler caused it, is sent exactly as before.
+ *
+ * 08/12/2026 (Habib: noise must not reach GlitchTip at all, renaming is not enough): also not sent now,
+ * from the browser only: dropped connections, Google Maps / Turnstile console notices, the browser's own
+ * bugs, automated browsers; and from anywhere: bots' broken page requests, crawlers' failed image
+ * requests. Real errors in our code, and server errors, are still sent.
  */
 export const DEALER = 'Auto Prestige'
 const PREFIX = `[${DEALER}] `
@@ -74,6 +79,9 @@ const KNOWN_NOTICES = [
   // runs, so nothing reaches a customer. A real browser never sends a malformed ID. Only these exact
   // two rejections match; "Failed to find Server Action" (a real but old ID) is left as it is.
   { match: /Server Reference ID did not match the expected format|Invalid Server Actions request/, id: 'bot-fake-form-request', title: 'Bot sent a fake form request (blocked, not a customer)', notSent: true },
+  // 08/12/2026 (Habib: noise must not reach GlitchTip at all). A request with a broken Next-Router-State-Tree
+  // header: only scripts send that (AP had 400+ reports, all bots); Next.js rejects it before any page code runs.
+  { match: /The router state header was sent but could not be parsed/, id: 'bot-bad-router-header', title: 'Bot sent a broken page request (blocked, not a customer)', notSent: true },
 ]
 
 function knownNotice(event: ErrorEvent) {
@@ -106,18 +114,9 @@ function markCrawler(event: ErrorEvent) {
   for (const value of event.exception?.values || []) value.value = label + (value.value || value.type || 'Error')
 }
 
-/**
- * Errors thrown inside a script the visitor's app injects (Instagram / Facebook in-app browser:
- * stack frames at app:///, e.g. checkButtonSignals), not our code (seen 30/10/2026). Kept, marked info.
- */
-function markInAppScript(event: ErrorEvent) {
-  const frames = (event.exception?.values || []).flatMap((v) => v.stacktrace?.frames || [])
-  if (!frames.some((f) => (f.filename || f.abs_path || '').startsWith('app:///'))) return
-  event.level = 'info'
-  event.tags = { ...event.tags, in_app_browser_script: 'yes' }
-  for (const value of event.exception?.values || []) value.value = `(in-app browser script, not our code) ${value.value || value.type || 'Error'}`
-}
-
+// 08/12/2026: the old "(in-app browser script, not our code)" label is gone. It matched every browser
+// stack (our own files are app:///_next/... too), so it was on our own errors. Real other-script errors
+// are not sent at all (onlyOtherScripts below).
 /**
  * Named search-engine and SEO crawlers only (not the loose CRAWLER above: "bot" alone also matches
  * real phones such as Cubot). 24/11/2026: every browser error left on the dealer sites' pages from a
@@ -125,6 +124,13 @@ function markInAppScript(event: ErrorEvent) {
  */
 const SEARCH_CRAWLER =
   /Googlebot|Storebot-Google|AdsBot-Google|Google-InspectionTool|Mediapartners-Google|bingbot|BingPreview|YandexBot|Baiduspider|DuckDuckBot|Applebot|PetalBot|AhrefsBot|SemrushBot|MJ12bot|DotBot|GPTBot|ClaudeBot|Bytespider|facebookexternalhit/i
+
+/**
+ * 08/12/2026 (Osama: silence crawler reports): any other self-declared crawler or bot, e.g. Meta's
+ * meta-webindexer / meta-externalads ("...webmasters/crawler"), research-crawler. Stricter than CRAWLER:
+ * "bot/" or "compatible; ...bot" only, so a phone named Cubot is not matched.
+ */
+const DECLARED_CRAWLER = /crawler|spider|bot\/|compatible;[^)]*bot\b|meta-webindexer|meta-externalads|meta-externalagent/i
 
 /**
  * An error whose stack has no file of ours (ours are app:///_next/...), only a script something
@@ -137,14 +143,51 @@ function onlyOtherScripts(event: ErrorEvent) {
   return files.length > 0 && !files.some((f) => f.startsWith('app:///_next/')) && files.some((f) => /^app:\/\//.test(f))
 }
 
+/** Each piece of text of a report (message, console line, exception values), before the dealer prefix. */
+function reportTexts(event: ErrorEvent): string[] {
+  return [event.message, event.logentry?.message, ...(event.exception?.values || []).map((v) => v.value)].filter(
+    (t): t is string => typeof t === 'string' && t.length > 0,
+  )
+}
+
 /**
- * Why a report is not sent at all (Habib 24/11/2026), or null to send it. Browser-only rules never
- * touch server reports: a server error is sent even when a crawler caused it.
+ * 08/12/2026 (Habib: noise must not reach GlitchTip at all, not just be renamed). Browser-only, checked
+ * against 30 days of reports on all five sites.
+ */
+// A request from the visitor's browser that never got an answer: their connection dropped or they left
+// the page (Empire 1,000+ a month, mostly the admin-bar login check /api/users/me). A real server fault
+// is still reported by the server itself.
+const VISITOR_NETWORK = /^(TypeError: )?(Failed to fetch|Load failed|NetworkError when attempting to fetch resource|network error)\b/i
+// Notices from Google Maps and Cloudflare Turnstile printed in the visitor's console (deprecation notes,
+// the map script retrying on a slow connection, a challenge widget closed before it finished).
+const OTHER_LIBRARY_NOTICE = /google\.maps\.|Google Maps JavaScript API|Failed to load Google Maps script|\[Cloudflare Turnstile\]/
+// The browser itself or an add-on, not the site: Safari's own "EmptyRanges" bug, an extension message
+// to a closed tab, Safari blocking storage ("The operation is insecure"), and a bare failed-load event
+// with no error inside (usually an ad blocker stopping a script).
+const BROWSER_OWN = /Can't find variable: EmptyRanges|runtime\.sendMessage\(\)|The operation is insecure|Event `Event` \(type=error\) captured as promise rejection/
+// Automated browsers (site checks, screenshot tools, scrapers), not visitors.
+const AUTOMATED_BROWSER = /HeadlessChrome|Lighthouse|PTST|puppeteer/i
+// Server side: a scraper asking the image optimiser for an image that doesn't exist (e.g. img2dataset,
+// Empire's /aa-aproved.png). A missing image on one of our own pages, from a person, is still sent.
+const SCRAPER = /img2dataset|python-requests|Go-http-client|curl\/|wget|scrapy/i
+const IMAGE_FAILED = /internal image response failed/
+
+/**
+ * Why a report is not sent at all (Habib 24/11/2026, more 08/12/2026), or null to send it. Browser-only
+ * rules never touch server reports: a server error is sent even when a crawler caused it, except a
+ * crawler's or scraper's failed image request.
  */
 export function notSentReason(event: ErrorEvent, side: { browser?: boolean } = {}): string | null {
   const agent = event.request?.headers?.['User-Agent'] || event.request?.headers?.['user-agent'] || ''
-  if (side.browser && SEARCH_CRAWLER.test(agent)) return 'search-crawler'
+  const texts = reportTexts(event)
+  const any = (pattern: RegExp) => texts.some((t) => pattern.test(t))
+  if (side.browser && (SEARCH_CRAWLER.test(agent) || DECLARED_CRAWLER.test(agent))) return 'search-crawler'
+  if (side.browser && AUTOMATED_BROWSER.test(agent)) return 'automated-browser'
   if (side.browser && onlyOtherScripts(event)) return 'not-our-script'
+  if (side.browser && any(VISITOR_NETWORK)) return 'visitor-network'
+  if (side.browser && any(OTHER_LIBRARY_NOTICE)) return 'other-library-notice'
+  if (side.browser && any(BROWSER_OWN)) return 'browser-own'
+  if (any(IMAGE_FAILED) && (CRAWLER.test(agent) || SCRAPER.test(agent))) return 'crawler-image'
   if (isCancelledPreload(event)) return 'preload-cancelled'
   const notice = knownNotice(event)
   return notice?.notSent ? notice.id : null
@@ -153,7 +196,6 @@ export function notSentReason(event: ErrorEvent, side: { browser?: boolean } = {
 export function prepareEvent(event: ErrorEvent, side: { browser?: boolean } = {}): ErrorEvent | null {
   if (notSentReason(event, side)) return null
   markCrawler(event)
-  markInAppScript(event)
   if (isCancelledPreload(event)) {
     event.level = 'info'
     event.fingerprint = ['preload-cancelled']
