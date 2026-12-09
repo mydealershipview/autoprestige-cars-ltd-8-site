@@ -49,10 +49,8 @@ describe('GlitchTip events', () => {
   })
   it('name the start-up notices, mark them info and group them; other warnings unchanged', () => {
     expect(raw({ level: 'error', message: '(node:27) ExperimentalWarning: SQLite is an experimental feature and might change at any time' })).toBeNull()
-    const key = event({ level: 'warning', logentry: { message: '[dealer-site] DMS_WEBSITE_KEY is not set: using dealer-email stock access.' } })
-    expect(key.logentry?.message).toBe('[Auto Prestige] Stock uses the old email method (works; key not set up yet)')
-    expect(key.level).toBe('info')
-    expect(key.fingerprint).toEqual(['dms-email-access'])
+    // Not sent at all since 09/12/2026 (no website key planned)
+    expect(raw({ level: 'warning', logentry: { message: '[dealer-site] DMS_WEBSITE_KEY is not set: using dealer-email stock access.' } })).toBeNull()
     const other = event({ level: 'warning', message: '[dealer-site] dms_stock_unavailable' })
     expect(other.message).toBe('[Auto Prestige] [dealer-site] dms_stock_unavailable')
     expect(other.level).toBe('warning')
@@ -154,8 +152,8 @@ describe('GlitchTip events', () => {
     // The same extension error on the server side is not touched by this rule
     expect(raw(extension)).not.toBeNull()
   })
-  it('24/11/2026: the old-email-method notice and real errors are still sent', () => {
-    expect(raw({ level: 'warning', logentry: { message: '[dealer-site] DMS_WEBSITE_KEY is not set' } })).not.toBeNull()
+  it('24/11/2026: real errors are still sent (the old-email-method notice is not, since 09/12/2026)', () => {
+    expect(raw({ level: 'warning', logentry: { message: '[dealer-site] DMS_WEBSITE_KEY is not set' } })).toBeNull()
     expect(raw({ level: 'warning', message: '[dealer-site] dms_stock_unavailable' })).not.toBeNull()
   })
   it('08/12/2026: browser errors from any self-declared crawler are not sent; a phone named Cubot still is', () => {
