@@ -64,7 +64,8 @@ function isCancelledPreload(event: ErrorEvent) {
 const KNOWN_NOTICES = [
   { match: /ExperimentalWarning: SQLite is an experimental feature/, id: 'node-sqlite-notice', title: 'Node.js startup notice (not a problem)', notSent: true },
   // Still sent: it's a set-up to-do (give this site a DMS_WEBSITE_KEY), not noise.
-  { match: /DMS_WEBSITE_KEY is not set/, id: 'dms-email-access', title: 'Stock uses the old email method (works; key not set up yet)' },
+  // Not sent since 09/12/2026: no website key is planned, the old email method is the normal way. Still in the server log.
+  { match: /DMS_WEBSITE_KEY is not set/, id: 'dms-email-access', title: 'Stock uses the old email method (works; key not set up yet)', notSent: true },
   // Next.js's own signals for a 404 page or a redirect, logged by a page's catch block (30/10/2026):
   // a visitor opened an old link, e.g. to a sold car, and was shown "Page not found". Not a fault.
   { match: /NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/, id: 'page-not-found', title: 'Page not found (old link, not a problem)', notSent: true },
