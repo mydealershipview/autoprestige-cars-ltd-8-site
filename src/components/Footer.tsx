@@ -1,6 +1,7 @@
 "use client"
 
 import { Phone, MapPin, Clock, MessageCircle, Facebook, Instagram, Youtube, Send } from "lucide-react"
+import CurrentYear from "@/components/CurrentYear"
 import { ContactData } from "@/types/contact"
 import { Make, Model } from "@/utilities/types"
 import Link from "next/link"
@@ -271,7 +272,7 @@ export default function Footer({ contactData, dealershipName, googleRating, make
 
         {/* Bottom Legal Links */}
         <div className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4 text-[10px] md:text-xs text-gray-400 tracking-wider">
-          <span>© {new Date().getFullYear()} Autoprestige Cars. All Rights Reserved.</span>
+          <span>© <CurrentYear /> Autoprestige Cars. All Rights Reserved.</span>
           <span className="hidden md:inline">|</span>
           <Link href="/terms" className="hover:text-blue-400 !transition-colors uppercase border-b border-blue-700 pb-0.5">Terms &amp; Conditions</Link>
           <span className="hidden md:inline">|</span>
